@@ -168,10 +168,18 @@ th{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
 <header class="menu">
   <div class="logo"><span>XY</span><b>Xanh Yên Social</b></div>
   <nav class="tabs" id="tabs" aria-label="Phân hệ chính"></nav>
-  <label class="who"><span class="av" id="av"></span><select id="userSel" aria-label="Đăng nhập thử với"></select></label>
+  <button class="btn sm ghost" id="authBtn" data-act="auth" style="border-color:var(--menul)">Đăng nhập PMS</button><label class="who"><span class="av" id="av"></span><select id="userSel" aria-label="Đăng nhập thử với"></select></label>
 </header>
 <main id="main"></main>
 <div id="dlg"></div>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+const app=initializeApp({apiKey:'AIzaSyAH2rG8z2feG9fI8h2YyjwRU4h4BN6Nzz0',authDomain:'xanhyen-pms-2026.firebaseapp.com',projectId:'xanhyen-pms-2026',appId:'1:290523688111:web:32e4e81d2f7c8473d4b85a'});
+const auth=getAuth(app);
+window.xyAuth={signIn:(e,p)=>signInWithEmailAndPassword(auth,e,p),signOut:()=>signOut(auth),token:()=>auth.currentUser?auth.currentUser.getIdToken():Promise.resolve('')};
+onAuthStateChanged(auth,u=>window.dispatchEvent(new CustomEvent('xy-auth',{detail:u?{email:u.email||''}:null})));
+</script>
 <script>
 {
 const TODAY='2026-11-30',CUR='2026-11',NEXT='2026-12',K='xy-social-demo-v2';
@@ -216,10 +224,27 @@ const canPlan=()=>lv('ke-hoach')===3&&!locked(M);
 const canTask=t=>!locked(t.m)&&(lv('ke-hoach')===3||(lv('ke-hoach')===2&&t.who===S.user));
 const canAddTask=()=>!locked(M)&&lv('ke-hoach')>=2;
 const canPost=p=>lv('noi-dung')===3||(lv('noi-dung')===2&&(!p||p.owner===S.user));
+const API='https://pms-xanhyenv2.vercel.app/api/pancake-stats',CH=['fb','ig','tt','zl'];
+let AUTH=null,REAL={st:'off',days:[],err:'',at:''},MET='inbox';
+const live=()=>REAL.st==='ok';
+const realDays=m=>REAL.days.filter(d=>d.date.startsWith(m)).map(d=>({d:d.date,fb:d.fb[MET],ig:d.ig[MET],tt:d.tt[MET],zl:d.zl[MET]}));
+const msgDays=m=>live()?realDays(m):(m===CUR?S.msgs:[]);
+function msgMonth(m){const t={fb:0,ig:0,tt:0,zl:0};if(!live()&&m!==CUR)return {...t,...(S.msgHist[m]||{})};msgDays(m).forEach(r=>CH.forEach(k=>t[k]+=r[k]));return t}
+const msgSum=m=>{const t=msgMonth(m);return CH.reduce((a,k)=>a+t[k],0)};
+async function loadReal(){
+  if(!AUTH)return;REAL={...REAL,st:'loading'};render();
+  try{const tk=await window.xyAuth.token();
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({from:'2026-09-01',to:TODAY})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Lỗi '+r.status));
+    REAL={st:'ok',days:Array.isArray(j.days)?j.days:[],err:(j.errors||[]).map(e=>(e.page||'Pancake')+': '+e.error).join('; '),at:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})};
+  }catch(e){REAL={st:'error',days:[],at:'',err:/fetch/i.test(String(e&&e.message))?'Chưa kết nối được máy chủ PMS. Cần duyệt Pull Request "Thống kê tin nhắn" trên PMS trước.':String(e&&e.message||e)}}
+  render();
+}
+const srcLine=()=>live()?`<span class="tag ok">Số thật từ Pancake · cập nhật ${REAL.at}</span>${REAL.err?` <span class="hint">Một số trang lỗi: ${esc(REAL.err)}</span>`:''}`:REAL.st==='loading'?'<span class="tag n">Đang lấy số từ Pancake…</span>':REAL.st==='error'?`<span class="tag late">Chưa lấy được số thật</span> <span class="hint">${esc(REAL.err)}</span>`:`<span class="tag n">Dữ liệu mẫu</span> <button class="btn sm ghost" data-act="auth">Đăng nhập PMS để xem số thật</button>`;
 
 function actual(m){
   const ps=S.posts.filter(p=>p.date.startsWith(m)&&p.status==='dang');
-  const ms=m===CUR?S.msgs.reduce((a,x)=>a+x.fb+x.ig+x.tt+x.zl,0):S.msgHist[m]?Object.values(S.msgHist[m]).reduce((a,b)=>a+b,0):0;
+  const ms=msgSum(m);
   const bk=S.book[m]?Object.values(S.book[m]).reduce((a,b)=>a+b,0):0;
   return {views:ps.reduce((a,p)=>a+(p.views||0),0),inter:ps.reduce((a,p)=>a+(p.inter||0),0),msgs:ms,book:bk,posts:ps.length};
 }
@@ -249,7 +274,7 @@ V['ket-qua']=()=>{
   return bar(`Booking từ social đạt ${pct(a.book,t.book)}% mục tiêu`)+purpose(M)+`<div class="grid">
   <section class="card"><h2>Phễu KPI ${mName(M)}<small>cập nhật tới ${dm(TODAY)}</small></h2>
   ${OBJ.slice(0,4).map(([k,l],i)=>{const p=pct(a[k],t[k]);return `<div class="frow"><div class="fl"><b>${l}</b><span>mục tiêu ${fmt(t[k])}</span></div><div class="trk${p>=100?' hit':''}"><i style="width:${Math.min(p,100)}%"></i></div><div class="fv">${fmt(a[k])}<small>${p}%</small></div></div>${i<3?`<div class="conv">↓ ${p1(a[OBJ[i+1][0]],a[k])}% ${conv[i]}</div>`:''}`}).join('')}
-  <p class="hint" style="margin:12px 0 0">Lượt xem, tương tác: Meta API (FB, IG) và nhập tay (TikTok). Tin nhắn: Pancake. Booking: PMS theo "Nguồn khách".${miss?` <b style="color:var(--warn)">${miss} video TikTok chưa nhập số liệu.</b>`:''}</p></section>
+  <p class="hint" style="margin:12px 0 0">Lượt xem, tương tác: Meta API (FB, IG) và nhập tay (TikTok). Tin nhắn: Pancake${live()?" (số thật)":" (mẫu)"}. Booking: PMS theo "Nguồn khách".${miss?` <b style="color:var(--warn)">${miss} video TikTok chưa nhập số liệu.</b>`:''}</p></section>
   <div style="display:grid;gap:16px;align-content:start">
    <section class="card"><h2>Team làm đúng kế hoạch</h2><div class="stat"><span>Bài đăng đúng lịch</span><b>${pct(pd.filter(p=>!postLate(p)).length,pd.length)}%</b></div><div class="stat"><span>Việc xong đúng hạn</span><b>${pct(td.filter(x=>!taskLate(x)).length,td.length)}%</b></div><div class="stat"><span>Bài đã đăng / kế hoạch</span><b>${a.posts}/${t.posts}</b></div></section>
    <section class="card"><h2>Bài tốt nhất tháng</h2>${best.map(p=>`<div class="stat" style="padding:7px 0"><span><i class="dot" style="background:${PL[p.pl].c}"></i>${esc(p.title)}</span><b style="font-size:14px">${fmt(p.views)}</b></div>`).join('')}</section>
@@ -297,16 +322,17 @@ V['noi-dung']=()=>{
 V['chi-so']=()=>{
   if(M===NEXT)return bar('Chỉ số tháng 12')+empty('Tháng 12 chưa có số liệu.');
   let rows,labels;
-  if(per==='day'){rows=S.msgs.map(r=>({...r,label:dm(r.d)}));labels=S.msgs.map(r=>String(+r.d.slice(8)));}
-  else if(per==='week'){const w={};S.msgs.forEach(r=>{const dt=new Date(r.d+'T00:00'),mo=new Date(dt);mo.setDate(dt.getDate()-((dt.getDay()+6)%7));const k=mo.toDateString();w[k]=w[k]||{fb:0,ig:0,tt:0,zl:0,f:r.d,t:r.d};['fb','ig','tt','zl'].forEach(x=>w[k][x]+=r[x]);w[k].t=r.d});rows=Object.values(w).map(x=>({...x,label:dm(x.f)+'–'+dm(x.t)}));labels=rows.map(x=>x.label);}
-  else{const c={fb:0,ig:0,tt:0,zl:0};S.msgs.forEach(r=>['fb','ig','tt','zl'].forEach(k=>c[k]+=r[k]));const h={...S.msgHist,[CUR]:c};rows=Object.keys(h).sort().map(k=>({...h[k],label:'Tháng '+ +k.slice(5)}));labels=rows.map(x=>x.label);}
-  const ms={fb:0,ig:0,tt:0,zl:0};S.msgs.forEach(r=>['fb','ig','tt','zl'].forEach(k=>ms[k]+=r[k]));const bk=S.book[M],pub=S.posts.filter(p=>p.date.startsWith(M)&&p.status==='dang');
+  const md=msgDays(M);
+  if(per==='day'){rows=md.map(r=>({...r,label:dm(r.d)}));labels=md.map(r=>String(+r.d.slice(8)));}
+  else if(per==='week'){const w={};md.forEach(r=>{const dt=new Date(r.d+'T00:00'),mo=new Date(dt);mo.setDate(dt.getDate()-((dt.getDay()+6)%7));const k=mo.toDateString();w[k]=w[k]||{fb:0,ig:0,tt:0,zl:0,f:r.d,t:r.d};['fb','ig','tt','zl'].forEach(x=>w[k][x]+=r[x]);w[k].t=r.d});rows=Object.values(w).map(x=>({...x,label:dm(x.f)+'–'+dm(x.t)}));labels=rows.map(x=>x.label);}
+  else{rows=['2026-09','2026-10',CUR].map(k=>({...msgMonth(k),label:'Tháng '+ +k.slice(5)}));labels=rows.map(x=>x.label);}
+  const ms=msgMonth(M);const bk=S.book[M],pub=S.posts.filter(p=>p.date.startsWith(M)&&p.status==='dang');
   const vw=k=>pub.filter(p=>p.pl===k).reduce((a,p)=>a+(p.views||0),0),it=k=>pub.filter(p=>p.pl===k).reduce((a,p)=>a+(p.inter||0),0);
-  const pm=Object.values(S.msgHist['2026-10']).reduce((a,b)=>a+b,0),cm=Object.values(ms).reduce((a,b)=>a+b,0),pb=Object.values(S.book['2026-10']).reduce((a,b)=>a+b,0),cb=Object.values(bk).reduce((a,b)=>a+b,0);
-  return bar(`Tin nhắn tăng ${pct(cm-pm,pm)}% so với tháng 10`)+`<div class="chs">${['fb','ig','tt','zl'].map(k=>`<section class="card ch"><h3><i class="dot" style="background:${PL[k].c}"></i>${PL[k].n}</h3>${k!=='zl'?`<div class="stat"><span>Lượt xem</span><b>${fmt(vw(k))}</b></div><div class="stat"><span>Tương tác</span><b>${fmt(it(k))}</b></div>`:'<div class="stat"><span>Kênh nhắn tin</span><b class="hint" style="font-size:13px">không có bài</b></div>'}<div class="stat"><span>Tin nhắn</span><b>${fmt(ms[k])}</b></div><div class="stat"><span>Booking</span><b>${bk[k]}</b></div><div class="stat"><span>Tỷ lệ chốt</span><b>${p1(bk[k],ms[k])}%</b></div></section>`).join('')}</div>
+  const pm=msgSum('2026-10'),cm=msgSum(M),pb=Object.values(S.book['2026-10']).reduce((a,b)=>a+b,0),cb=Object.values(bk).reduce((a,b)=>a+b,0);
+  return bar(cm>=pm?`Tin nhắn tăng ${pct(cm-pm,pm)}% so với tháng 10`:`Tin nhắn giảm ${pct(pm-cm,pm)}% so với tháng 10`)+`<div class="row" style="margin:-6px 0 14px">${srcLine()}${live()?`<div class="pills" style="margin-left:auto"><button data-act="met" data-m="inbox" class="${MET==='inbox'?'on':''}">Hội thoại inbox</button><button data-act="met" data-m="newInbox" class="${MET==='newInbox'?'on':''}">Khách mới nhắn</button></div>`:''}</div><div class="chs">${['fb','ig','tt','zl'].map(k=>`<section class="card ch"><h3><i class="dot" style="background:${PL[k].c}"></i>${PL[k].n}</h3>${k!=='zl'?`<div class="stat"><span>Lượt xem</span><b>${fmt(vw(k))}</b></div><div class="stat"><span>Tương tác</span><b>${fmt(it(k))}</b></div>`:'<div class="stat"><span>Kênh nhắn tin</span><b class="hint" style="font-size:13px">không có bài</b></div>'}<div class="stat"><span>Tin nhắn</span><b>${fmt(ms[k])}</b></div><div class="stat"><span>Booking <span class="hint">(mẫu)</span></span><b>${bk[k]}</b></div><div class="stat"><span>Tỷ lệ chốt</span><b>${p1(bk[k],ms[k])}%</b></div></section>`).join('')}</div>
   <div class="grid"><section class="card"><h2>Tin nhắn mới<small>nguồn: Pancake</small></h2><div class="pills" style="margin-bottom:8px">${[['day','Ngày'],['week','Tuần'],['month','Tháng']].map(([k,l])=>`<button data-act="per" data-p="${k}" class="${per===k?'on':''}">${l}</button>`).join('')}</div>${legend(['fb','ig','tt','zl'])}${stack(rows,labels)}</section>
-  <section class="card"><h2>So với tháng 10</h2><div class="stat"><span>Tin nhắn</span><b>${fmt(cm)} <span class="tag ok">+${pct(cm-pm,pm)}%</span></b></div><div class="stat"><span>Booking từ social</span><b>${cb} <span class="tag ok">+${pct(cb-pb,pb)}%</span></b></div><div class="stat"><span>Tỷ lệ chốt</span><b>${p1(cb,cm)}%</b></div><p class="hint">Tỷ lệ chốt còn phụ thuộc người trả lời inbox, nên xem riêng, không tính vào điểm team content.</p></section></div>
-  <p class="sample">Dữ liệu mẫu. Bản thật lấy mỗi sáng: Meta API (FB, IG), Pancake (tin nhắn 4 kênh), PMS (booking theo nguồn).</p>`;
+  <section class="card"><h2>So với tháng 10</h2><div class="stat"><span>Tin nhắn</span><b>${fmt(cm)} <span class="tag ${cm>=pm?'ok':'late'}">${cm>=pm?'+':'−'}${pct(Math.abs(cm-pm),pm)}%</span></b></div><div class="stat"><span>Booking từ social</span><b>${cb} <span class="tag ok">+${pct(cb-pb,pb)}%</span></b></div><div class="stat"><span>Tỷ lệ chốt</span><b>${p1(cb,cm)}%</b></div><p class="hint">Tỷ lệ chốt còn phụ thuộc người trả lời inbox, nên xem riêng, không tính vào điểm team content.</p></section></div>
+  <p class="sample">${live()?"Tin nhắn là số thật từ Pancake (gộp mọi trang theo kênh). Lượt xem, tương tác, booking vẫn là dữ liệu mẫu.":"Dữ liệu mẫu. Bản thật: Meta API (FB, IG), Pancake (tin nhắn 4 kênh), PMS (booking theo nguồn)."}</p>`;
 };
 
 V['cai-dat']=()=>{
@@ -317,7 +343,7 @@ V['cai-dat']=()=>{
     return `<div class="user"><div class="uh"><span class="av">${esc(u.name[0])}</span><b>${esc(u.name)}</b><span class="role${u.admin?' admin':''}">${u.admin?'Quản trị':'Thành viên'}</span><span class="hint">${esc(u.job)} · đã cấp ${given}/${TABS.length} tab</span>${can&&!u.admin?`<button class="btn sm ${dirty?'lime':''}" style="margin-left:auto" data-act="savePerm" data-u="${u.id}">${dirty?'Lưu *':'Lưu'}</button>`:''}</div>
     ${TABS.map(([t,l])=>`<div class="prow"><span class="hint">${l}</span><div class="seg">${OPT[t].map(o=>`<button data-act="setPerm" data-u="${u.id}" data-t="${t}" data-l="${o}" class="${cur[t]===o?'on':''}" ${!can||u.admin?'disabled':''}>${LVL(t,o)}</button>`).join('')}</div></div>`).join('')}</div>`}).join('')}
     <p class="hint">"Sửa phần của mình": chỉ sửa bài và việc được giao cho mình; bài gửi lên ở trạng thái Chờ duyệt. Tài khoản Quản trị luôn có toàn quyền.</p></section>`}
-  else{const C=[['Meta: Facebook + Instagram','Lượt xem, tương tác từng bài, kéo mỗi sáng 6h','Chưa kết nối','late'],['Pancake','Số tin nhắn mới theo ngày cho FB, IG, TikTok, Zalo. Dùng chung token trang với PMS','Sẵn sàng','ok'],['PMS Xanh Yên (Firebase)','Booking theo trường "Nguồn khách"','Sẵn sàng','ok'],['TikTok','Nhập tay số liệu từng video, nối tự động sau','Nhập tay','n']];
+  else{const C=[['Meta: Facebook + Instagram','Lượt xem, tương tác từng bài, kéo mỗi sáng 6h','Chưa kết nối','late'],['Pancake','Số tin nhắn theo ngày cho FB, IG, TikTok, Zalo, lấy qua máy chủ PMS',live()?'Đang lấy số thật':REAL.st==='error'?'Lỗi kết nối':'Cần đăng nhập PMS',live()?'ok':REAL.st==='error'?'late':'n'],['PMS Xanh Yên (Firebase)','Booking theo trường "Nguồn khách"','Sẵn sàng','ok'],['TikTok','Nhập tay số liệu từng video, nối tự động sau','Nhập tay','n']];
     body=`<section class="card"><h2>Kết nối dữ liệu<small>token lưu phía máy chủ, không nằm trên trình duyệt</small></h2>${C.map(c=>`<div class="conn"><div><b>${c[0]}</b><div class="hint">${c[1]}</div></div><span class="tag ${c[3]}">${c[2]}</span></div>`).join('')}</section>`}
   return `<div class="bar"><h1>Cài đặt</h1></div><div class="set">${nav}<div>${body}</div></div>`;
 };
@@ -360,12 +386,20 @@ function openPlan(){
   <div class="wide row"><button class="btn">Lưu</button><button type="button" class="btn ghost" data-act="useSug">Dùng số gợi ý</button><button type="button" class="btn ghost" data-act="close">Đóng</button></div></form>`);
 }
 
+function openLogin(){
+  dlg(`<h3>Đăng nhập bằng tài khoản PMS</h3><form class="form" id="loginForm"><div id="loginErr" class="wide"></div>
+  <label class="wide">Email tài khoản PMS<input id="lE" type="text" autocomplete="username" required placeholder="email@gmail.com"></label>
+  <label class="wide">Mật khẩu<input id="lP" type="password" autocomplete="current-password" required></label>
+  <div class="wide row"><button class="btn">Đăng nhập</button><button type="button" class="btn ghost" data-act="close">Đóng</button><span class="hint">Dùng chung tài khoản với PMS Xanh Yên.</span></div></form>`);
+}
+window.addEventListener('xy-auth',e=>{AUTH=e.detail;if(AUTH){loadReal()}else{REAL={st:'off',days:[],err:'',at:''};render()}});
 function route(){let h=location.hash.slice(1);if(!V[h]||!lv(h))h=(TABS.find(([t])=>lv(t))||['ket-qua'])[0];return h}
 function render(){
   const r=route();
   document.getElementById('tabs').innerHTML=TABS.filter(([t])=>lv(t)).map(([t,l],i)=>(t==='cai-dat'&&i>0?'<span class="sep"></span>':'')+`<a href="#${t}" class="${t===r?'on':''}"${t===r?' aria-current="page"':''}>${l}</a>`).join('');
   document.getElementById('userSel').innerHTML=S.members.map(m=>`<option value="${m.id}"${m.id===S.user?' selected':''}>${esc(m.name)}${m.admin?' · Quản trị':''}</option>`).join('');
   document.getElementById('av').textContent=mem(S.user).name[0];
+  document.getElementById('authBtn').textContent=AUTH?'Thoát PMS':'Đăng nhập PMS';document.getElementById('authBtn').title=AUTH?AUTH.email:'';
   document.getElementById('main').innerHTML=V[r]();
 }
 window.addEventListener('hashchange',()=>{render();try{window.scrollTo(0,0)}catch(e){}});
@@ -378,13 +412,18 @@ document.addEventListener('click',e=>{
     delPost:()=>{S.posts=S.posts.filter(p=>p.id!==d.id);save();close()},delTask:()=>{S.tasks=S.tasks.filter(t=>t.id!==d.id);save();close()},
     useSug:()=>{document.querySelectorAll('#planForm [data-sug]').forEach(i=>i.value=i.dataset.sug)},
     setPerm:()=>{pend[d.u]={...(pend[d.u]||S.perm[d.u]),[d.t]:+d.l}},
-    savePerm:()=>{if(pend[d.u]){S.perm[d.u]=pend[d.u];delete pend[d.u];save()}}};
-  if(!go[a])return;go[a]();if(!['openPost','newPost','openTask','newTask','editPlan','useSug','goTab','goPlan'].includes(a))render();
+    savePerm:()=>{if(pend[d.u]){S.perm[d.u]=pend[d.u];delete pend[d.u];save()}},
+    met:()=>{MET=d.m},
+    auth:()=>{if(AUTH){window.xyAuth&&window.xyAuth.signOut()}else openLogin()}};
+  if(!go[a])return;go[a]();if(!['openPost','newPost','openTask','newTask','editPlan','useSug','goTab','goPlan','auth'].includes(a))render();
 });
 document.addEventListener('change',e=>{if(e.target.id==='userSel'){S.user=e.target.value;pend={};save();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,v=id=>document.getElementById(id).value;
+  if(f.id==='loginForm'){let em=v('lE').trim();if(em.toLowerCase()==='admin')em='tranhangngocbao@gmail.com';const btn=f.querySelector('button');btn.disabled=true;
+    if(!window.xyAuth){document.getElementById('loginErr').innerHTML='<p class="lock" style="margin:0">Chưa tải xong phần đăng nhập, thử lại sau vài giây.</p>';btn.disabled=false;return}
+    window.xyAuth.signIn(em,v('lP')).then(()=>close()).catch(err=>{btn.disabled=false;const c=String(err&&err.code||'');document.getElementById('loginErr').innerHTML='<p class="lock" style="margin:0">'+(/invalid|wrong|not-found|credential/.test(c)?'Sai email hoặc mật khẩu.':/too-many/.test(c)?'Thử sai quá nhiều lần, đợi một lúc rồi thử lại.':'Không đăng nhập được ('+esc(c||err.message)+').')+'</p>'});return}
   if(f.id==='planForm'){const p=S.plans[M];p.goal=v('pG').trim();p.why=v('pW').trim();OBJ.forEach(([k])=>p.t[k]=+v('pt-'+k)||0);}
   if(f.id==='taskForm'){let t=f.dataset.id?S.tasks.find(x=>x.id===f.dataset.id):null;const isNew=!t;if(!t){t={id:'t'+Date.now(),m:M};S.tasks.push(t)}
     if(isNew||lv('ke-hoach')===3){t.title=v('kT').trim()||'Việc chưa đặt tên';t.goal=v('kG');t.due=v('kD')||TODAY}
