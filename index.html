@@ -227,6 +227,21 @@ const canPost=p=>lv('noi-dung')===3||(lv('noi-dung')===2&&(!p||p.owner===S.user)
 const API='https://pms-xanhyenv2.vercel.app/api/pancake-stats',CH=['fb','ig','tt','zl'];
 let AUTH=null,REAL={st:'off',days:[],err:'',at:''},MET='inbox';
 const live=()=>REAL.st==='ok';
+let META={st:'off',data:null,err:'',at:'',m:''};
+async function loadMeta(m){
+  if(!AUTH)return;const last=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();const to=m===CUR?TODAY:m+'-'+String(last).padStart(2,'0');
+  if(to<m+'-01'){META={st:'ok',data:{fb:null,ig:null,errors:[]},err:'',at:'',m};render();return}
+  META={...META,st:'loading',m};render();
+  try{const tk=await window.xyAuth.token();
+    const r=await fetch('/api/meta-stats',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({from:m+'-01',to})});
+    const j=await r.json().catch(()=>({}));if(!r.ok&&!(j.fb||j.ig))throw new Error(j.error||(j.errors||[]).map(e=>e.error).join('; ')||('Lỗi '+r.status));
+    META={st:'ok',data:j,err:(j.errors||[]).map(e=>e.where+(e.metric?' · '+e.metric:'')+': '+e.error).join(' | '),at:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),m};
+  }catch(e){META={st:'error',data:null,err:String(e&&e.message||e),at:'',m}}
+  render();
+}
+const metaOk=()=>META.st==='ok'&&META.m===M&&META.data;
+function metaSum(k){const d=metaOk()?META.data[k]:null;const list=d?(k==='fb'?d.posts:d.media)||[]:[];const n=f=>list.reduce((a,p)=>a+(+p[f]||0),0);
+  return d?{followers:(k==='fb'?d.page:d.account)?.followers??null,posts:list.length,views:n('views'),inter:n('likes')+n('comments')+n('shares'),likes:n('likes'),comments:n('comments'),shares:n('shares'),reach:n('reach'),list}:null}
 const realDays=m=>REAL.days.filter(d=>d.date.startsWith(m)).map(d=>({d:d.date,fb:d.fb[MET],ig:d.ig[MET],tt:d.tt[MET],zl:d.zl[MET]}));
 const msgDays=m=>live()?realDays(m):(m===CUR?S.msgs:[]);
 function msgMonth(m){const t={fb:0,ig:0,tt:0,zl:0};if(!live()&&m!==CUR)return {...t,...(S.msgHist[m]||{})};msgDays(m).forEach(r=>CH.forEach(k=>t[k]+=r[k]));return t}
@@ -327,12 +342,12 @@ V['chi-so']=()=>{
   else if(per==='week'){const w={};md.forEach(r=>{const dt=new Date(r.d+'T00:00'),mo=new Date(dt);mo.setDate(dt.getDate()-((dt.getDay()+6)%7));const k=mo.toDateString();w[k]=w[k]||{fb:0,ig:0,tt:0,zl:0,f:r.d,t:r.d};['fb','ig','tt','zl'].forEach(x=>w[k][x]+=r[x]);w[k].t=r.d});rows=Object.values(w).map(x=>({...x,label:dm(x.f)+'–'+dm(x.t)}));labels=rows.map(x=>x.label);}
   else{rows=['2026-09','2026-10',CUR].map(k=>({...msgMonth(k),label:'Tháng '+ +k.slice(5)}));labels=rows.map(x=>x.label);}
   const ms=msgMonth(M);const bk=S.book[M],pub=S.posts.filter(p=>p.date.startsWith(M)&&p.status==='dang');
-  const vw=k=>pub.filter(p=>p.pl===k).reduce((a,p)=>a+(p.views||0),0),it=k=>pub.filter(p=>p.pl===k).reduce((a,p)=>a+(p.inter||0),0);
+  const vw=k=>(k==='fb'||k==='ig')&&metaSum(k)?metaSum(k).views:pub.filter(p=>p.pl===k).reduce((a,p)=>a+(p.views||0),0),it=k=>(k==='fb'||k==='ig')&&metaSum(k)?metaSum(k).inter:pub.filter(p=>p.pl===k).reduce((a,p)=>a+(p.inter||0),0);
   const pm=msgSum('2026-10'),cm=msgSum(M),pb=Object.values(S.book['2026-10']).reduce((a,b)=>a+b,0),cb=Object.values(bk).reduce((a,b)=>a+b,0);
   return bar(cm>=pm?`Tin nhắn tăng ${pct(cm-pm,pm)}% so với tháng 10`:`Tin nhắn giảm ${pct(pm-cm,pm)}% so với tháng 10`)+`<div class="row" style="margin:-6px 0 14px">${srcLine()}${live()?`<div class="pills" style="margin-left:auto"><button data-act="met" data-m="inbox" class="${MET==='inbox'?'on':''}">Hội thoại inbox</button><button data-act="met" data-m="newInbox" class="${MET==='newInbox'?'on':''}">Khách mới nhắn</button></div>`:''}</div><div class="chs">${['fb','ig','tt','zl'].map(k=>`<section class="card ch"><h3><i class="dot" style="background:${PL[k].c}"></i>${PL[k].n}</h3>${k!=='zl'?`<div class="stat"><span>Lượt xem</span><b>${fmt(vw(k))}</b></div><div class="stat"><span>Tương tác</span><b>${fmt(it(k))}</b></div>`:'<div class="stat"><span>Kênh nhắn tin</span><b class="hint" style="font-size:13px">không có bài</b></div>'}<div class="stat"><span>Tin nhắn</span><b>${fmt(ms[k])}</b></div><div class="stat"><span>Booking <span class="hint">(mẫu)</span></span><b>${bk[k]}</b></div><div class="stat"><span>Tỷ lệ chốt</span><b>${p1(bk[k],ms[k])}%</b></div></section>`).join('')}</div>
   <div class="grid"><section class="card"><h2>Tin nhắn mới<small>nguồn: Pancake</small></h2><div class="pills" style="margin-bottom:8px">${[['day','Ngày'],['week','Tuần'],['month','Tháng']].map(([k,l])=>`<button data-act="per" data-p="${k}" class="${per===k?'on':''}">${l}</button>`).join('')}</div>${legend(['fb','ig','tt','zl'])}${stack(rows,labels)}</section>
   <section class="card"><h2>So với tháng 10</h2><div class="stat"><span>Tin nhắn</span><b>${fmt(cm)} <span class="tag ${cm>=pm?'ok':'late'}">${cm>=pm?'+':'−'}${pct(Math.abs(cm-pm),pm)}%</span></b></div><div class="stat"><span>Booking từ social</span><b>${cb} <span class="tag ok">+${pct(cb-pb,pb)}%</span></b></div><div class="stat"><span>Tỷ lệ chốt</span><b>${p1(cb,cm)}%</b></div><p class="hint">Tỷ lệ chốt còn phụ thuộc người trả lời inbox, nên xem riêng, không tính vào điểm team content.</p></section></div>
-  <p class="sample">${live()?"Tin nhắn là số thật từ Pancake (gộp mọi trang theo kênh). Lượt xem, tương tác, booking vẫn là dữ liệu mẫu.":"Dữ liệu mẫu. Bản thật: Meta API (FB, IG), Pancake (tin nhắn 4 kênh), PMS (booking theo nguồn)."}</p>`;
+  ${metaCard()}<p class="sample">${live()?"Tin nhắn là số thật từ Pancake (gộp mọi trang theo kênh). Lượt xem, tương tác, booking vẫn là dữ liệu mẫu.":"Dữ liệu mẫu. Bản thật: Meta API (FB, IG), Pancake (tin nhắn 4 kênh), PMS (booking theo nguồn)."}</p>`;
 };
 
 V['cai-dat']=()=>{
@@ -386,13 +401,23 @@ function openPlan(){
   <div class="wide row"><button class="btn">Lưu</button><button type="button" class="btn ghost" data-act="useSug">Dùng số gợi ý</button><button type="button" class="btn ghost" data-act="close">Đóng</button></div></form>`);
 }
 
+function metaCard(){
+  if(!AUTH)return '';
+  const st=META.st==='loading'?'<span class="tag n">Đang lấy số từ Meta…</span>':META.st==='error'?`<span class="tag late">Chưa lấy được số Meta</span> <span class="hint">${esc(META.err)}</span>`:metaOk()?`<span class="tag ok">Số thật từ Meta · cập nhật ${META.at}</span>`:'';
+  const box=(k,name)=>{const x=metaSum(k);if(!x)return '';return `<section class="card ch"><h3><i class="dot" style="background:${PL[k].c}"></i>${name}</h3>
+   <div class="stat"><span>Người theo dõi</span><b>${x.followers==null?'–':fmt(x.followers)}</b></div><div class="stat"><span>Bài trong tháng</span><b>${x.posts}</b></div>
+   <div class="stat"><span>Lượt xem</span><b>${fmt(x.views)}</b></div><div class="stat"><span>Thích</span><b>${fmt(x.likes)}</b></div><div class="stat"><span>Bình luận</span><b>${fmt(x.comments)}</b></div><div class="stat"><span>Chia sẻ</span><b>${fmt(x.shares)}</b></div></section>`};
+  const top=metaOk()?[...(metaSum('fb')?.list||[]).map(p=>({...p,pl:'fb'})),...(metaSum('ig')?.list||[]).map(p=>({...p,pl:'ig'}))].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,8):[];
+  return `<section class="card" style="margin-top:16px"><h2>Facebook & Instagram từ Meta</h2><div class="row" style="margin-bottom:10px">${st}</div>
+   ${metaOk()?`<div class="chs">${box('fb','Facebook')}${box('ig','Instagram')}</div>${top.length?`<div class="scroll"><table><thead><tr><th>Ngày</th><th>Bài</th><th class="r">Lượt xem</th><th class="r">Thích</th><th class="r">Bình luận</th><th class="r">Chia sẻ</th></tr></thead><tbody>${top.map(p=>`<tr><td class="r">${dm(p.date)}</td><td><i class="dot" style="background:${PL[p.pl].c}"></i>${p.link?`<a href="${esc(p.link)}">${esc(p.text||p.type||'Bài đăng')}</a>`:esc(p.text||'Bài đăng')}</td><td class="r">${p.views==null?'–':fmt(p.views)}</td><td class="r">${p.likes==null?'–':fmt(p.likes)}</td><td class="r">${p.comments==null?'–':fmt(p.comments)}</td><td class="r">${p.shares==null?'–':fmt(p.shares)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Chưa có bài nào trong tháng này.</p>'}${META.err?`<p class="hint">Ghi chú từ Meta: ${esc(META.err)}</p>`:''}`:''}</section>`;
+}
 function openLogin(){
   dlg(`<h3>Đăng nhập bằng tài khoản PMS</h3><form class="form" id="loginForm"><div id="loginErr" class="wide"></div>
   <label class="wide">Email tài khoản PMS<input id="lE" type="text" autocomplete="username" required placeholder="email@gmail.com"></label>
   <label class="wide">Mật khẩu<input id="lP" type="password" autocomplete="current-password" required></label>
   <div class="wide row"><button class="btn">Đăng nhập</button><button type="button" class="btn ghost" data-act="close">Đóng</button><span class="hint">Dùng chung tài khoản với PMS Xanh Yên.</span></div></form>`);
 }
-window.addEventListener('xy-auth',e=>{AUTH=e.detail;if(AUTH){loadReal()}else{REAL={st:'off',days:[],err:'',at:''};render()}});
+window.addEventListener('xy-auth',e=>{AUTH=e.detail;if(AUTH){loadReal();loadMeta(M)}else{REAL={st:'off',days:[],err:'',at:''};render()}});
 function route(){let h=location.hash.slice(1);if(!V[h]||!lv(h))h=(TABS.find(([t])=>lv(t))||['ket-qua'])[0];return h}
 function render(){
   const r=route();
@@ -406,7 +431,7 @@ window.addEventListener('hashchange',()=>{render();try{window.scrollTo(0,0)}catc
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,d=el.dataset;
   if(a==='close'){if(el.classList.contains('ov')&&e.target!==el)return;close();return}
-  const go={mon:()=>{M=+d.d>0?NEXT:CUR},sub:()=>{sub=d.s},per:()=>{per=d.p},sec:()=>{sec=d.s},
+  const go={mon:()=>{M=+d.d>0?NEXT:CUR;if(AUTH)setTimeout(()=>loadMeta(M),0)},sub:()=>{sub=d.s},per:()=>{per=d.p},sec:()=>{sec=d.s},
     goTab:()=>{location.hash=d.t},goPlan:()=>{M=NEXT;if(location.hash==='#ke-hoach')render();else location.hash='ke-hoach'},
     openPost:()=>openPost(d.id),newPost:()=>openPost(null),openTask:()=>openTask(d.id),newTask:()=>openTask(null,d.g),editPlan:()=>openPlan(),
     delPost:()=>{S.posts=S.posts.filter(p=>p.id!==d.id);save();close()},delTask:()=>{S.tasks=S.tasks.filter(t=>t.id!==d.id);save();close()},
