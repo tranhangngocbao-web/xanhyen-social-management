@@ -99,11 +99,14 @@ async function facebook(token, from, to, errors) {
   const page = await graph(PAGE_ID, { fields: 'id,name,fan_count,followers_count,link,instagram_business_account' }, pageToken);
   const since = Math.floor(new Date(`${from}T00:00:00+07:00`).getTime() / 1000);
   const until = Math.floor(new Date(`${to}T23:59:59+07:00`).getTime() / 1000);
-  const first = await graph(`${PAGE_ID}/posts`, {
-    fields: 'id,created_time,message,permalink_url,status_type,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)',
-    since: String(since), until: String(until), limit: '50',
-  }, pageToken);
-  const raw = await collect(first, from, x => vnDate(x.created_time));
+  let raw = [];
+  try {
+    const first = await graph(`${PAGE_ID}/posts`, {
+      fields: 'id,created_time,message,permalink_url,status_type,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)',
+      since: String(since), until: String(until), limit: '50',
+    }, pageToken);
+    raw = await collect(first, from, x => vnDate(x.created_time));
+  } catch (e) { errors.push({ where: 'facebook bài', error: e.message }); }
   const posts = await pool(raw, 4, async (p) => {
     const ins = await insights(p.id, ['post_media_view', 'post_impressions_unique', 'post_clicks'], pageToken, errors, 'facebook bài');
     return {
