@@ -108,11 +108,11 @@ async function facebook(token, from, to, errors) {
     raw = await collect(first, from, x => vnDate(x.created_time));
   } catch (e) { errors.push({ where: 'facebook bài', error: e.message }); }
   const posts = await pool(raw, 4, async (p) => {
-    const ins = await insights(p.id, ['post_media_view', 'post_impressions_unique', 'post_clicks'], pageToken, errors, 'facebook bài');
+    const ins = await insights(p.id, ['post_media_view', 'post_clicks'], pageToken, errors, 'facebook bài');
     return {
       id: p.id, date: vnDate(p.created_time), text: (p.message || '').slice(0, 140), link: p.permalink_url || '',
       type: p.status_type || '', likes: p.reactions?.summary?.total_count ?? null, comments: p.comments?.summary?.total_count ?? null,
-      shares: p.shares?.count ?? 0, views: ins.post_media_view ?? null, reach: ins.post_impressions_unique ?? null, clicks: ins.post_clicks ?? null,
+      shares: p.shares?.count ?? 0, views: ins.post_media_view ?? null, reach: null, clicks: ins.post_clicks ?? null,
     };
   });
   return {
