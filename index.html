@@ -376,8 +376,9 @@ const ttM=p=>({watchPct:p.avgWatch!=null&&p.duration?p.avgWatch/p.duration:null,
   ssK:p.views?((+p.saved||0)+(+p.shares||0))/p.views*1000:null,folK:p.views&&p.newFollowers!=null?p.newFollowers/p.views*1000:null,views:+p.views||0});
 function cmp(v,b,fmtf,hi='cao hơn',lo='thấp hơn'){if(v==null||b==null)return '';if(b===0)return '';const r=v/b-1;if(Math.abs(r)<0.1)return ` (ngang mức thường của kênh: ${fmtf(b)})`;return ` (<b class="${r>0?'up':'down'}">${r>0?hi:lo} ${Math.round(Math.abs(r)*100)}%</b> so với mức thường của kênh: ${fmtf(b)})`}
 function verdictTT(m){
-  const cur=ttPosts(m).filter(p=>p.avgWatch!=null||p.finish!=null),hist=(S.ttHist||[]).filter(p=>p.date>=addD(TODAY,-60)&&(p.avgWatch!=null||p.finish!=null));
+  const isVid=p=>p.duration>0&&p.avgWatch>0;const cur=ttPosts(m).filter(isVid),hist=(S.ttHist||[]).filter(p=>p.date>=addD(TODAY,-60)&&isVid(p));
   if(!cur.length)return '<p class="hint">Chưa có số liệu giữ chân của video TikTok tháng này (lấy từ TikTok Studio lúc 7:45 mỗi sáng).</p>';
+  const photos=ttPosts(m).filter(p=>!(p.duration>0));
   const C=cur.map(ttM),H=hist.map(ttM),k=f=>mean(C.map(x=>x[f])),b=f=>med(H.map(x=>x[f]));
   const L=[];
   const h3=k('hold3');if(h3!=null)L.push(`<b>3 giây đầu:</b> trung bình ${P1(h3)} người xem còn ở lại sau 3 giây${cmp(h3,b('hold3'),P1)}.${h3<0.5?` Tức là <b>hơn một nửa lướt qua ngay ở 3 giây đầu</b> — đây là điểm rơi lớn nhất, cần sửa hook/khung mở đầu trước khi sửa phần sau.`:''}`);
@@ -389,6 +390,7 @@ function verdictTT(m){
   const best=cur.slice().sort((a,b)=>(ttM(b).watchPct||0)-(ttM(a).watchPct||0))[0],worst=cur.slice().sort((a,b)=>(ttM(a).hold3??1)-(ttM(b).hold3??1))[0];
   if(cur.length>1&&best)L.push(`<b>Giữ chân tốt nhất:</b> “${esc((best.text||'').slice(0,60))}” — xem TB ${P1(ttM(best).watchPct)} độ dài.`);
   if(cur.length>1&&worst&&worst.hold3!=null)L.push(`<b>Rơi nhiều nhất ở 3 giây đầu:</b> “${esc((worst.text||'').slice(0,60))}” — chỉ ${P1(worst.hold3)} còn ở lại sau 3 giây.`);
+  if(photos.length)L.push(`<b>Bài ảnh (carousel):</b> ${photos.length} bài, TB ${fmt(Math.round(mean(photos.map(p=>+p.views||0))))} lượt xem — không tính vào các chỉ số giữ chân video ở trên.`);
   return `<ul style="margin:0;padding-left:18px;display:grid;gap:6px">${L.map(x=>`<li>${x}</li>`).join('')}</ul><p class="hint" style="margin-top:8px">Cách tính: mọi số lấy thẳng từ TikTok Studio (giữ chân 3 giây, thời gian xem TB, tỉ lệ xem hết, nguồn lượt xem). "Mức thường của kênh" = trung vị ${hist.length} video trong 60 ngày gần nhất của Xanh Yên — không dùng ngưỡng tự đặt.</p>`;
 }
 function verdictMeta(m){
