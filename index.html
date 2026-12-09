@@ -262,7 +262,7 @@ const ttPosts=m=>(S.tt[m]||[]).map(p=>({...p,pl:'tt',text:p.title}));
 const allPosts=m=>[...fbPosts(m),...igPosts(m),...ttPosts(m)];
 const inR=(d,a,b)=>d>=a&&d<=b;
 /* Người nhắn tin: lấy từ PMS (pancake_daily) — đã đọc từng tin nhắn, chỉ tính khách TỰ nhắn trong ngày, gộp 1 người nhiều kênh theo SĐT */
-const pkey=x=>x.phone?'p:'+x.phone:'c:'+(x.pageId||'')+':'+x.convId;
+const pkey=x=>x.k||(x.phone?'p:'+x.phone:'c:'+(x.pageId||'')+':'+x.convId);
 const pdIn=(a,b)=>Object.values(S.pd).filter(d=>inR(d.date,a,b));
 const peopleIn=(a,b,grp)=>{const ds=pdIn(a,b);if(!ds.length)return null;const set=new Set();ds.forEach(d=>(d.people||[]).forEach(x=>{if(!grp||x.group===grp)set.add(pkey(x))}));return set.size};
 const pdDay=d=>S.pd[d]||null;
