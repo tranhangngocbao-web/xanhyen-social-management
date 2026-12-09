@@ -247,7 +247,7 @@ function listen(){
   unsubs.push(onSnapshot(query(collection(db,'social_tiktok'),where('date','>=',addD(TODAY,-75))),s=>{S.ttHist=s.docs.map(d=>({id:d.id,...d.data(),pl:'tt',text:d.data().title}));render()},fail));
   unsubs.push(onSnapshot(query(collection(db,'social_tiktok'),where('month','==',m)),s=>{S.tt[m]=s.docs.map(d=>({id:d.id,...d.data()}));render()},fail));
   unsubs.push(onSnapshot(doc(db,'social_meta','tiktok'),s=>{S.ttsync=s.exists()?s.data():null;render()},()=>{}));
-  if(S.admin)unsubs.push(onSnapshot(collection(db,'social_access'),s=>{S.access=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));render()},fail));
+  if(S.owner)unsubs.push(onSnapshot(collection(db,'social_access'),s=>{S.access=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));render()},fail));
   unsubs.push(onSnapshot(collection(db,'social_members'),s=>{S.members=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));render()},fail));
   const from=addD(m+'-01',-8)<addD(TODAY,-40)?addD(m+'-01',-8):addD(TODAY,-40);
   unsubs.push(onSnapshot(query(collection(db,'social_daily'),where('date','>=',from)),s=>{S.daily=s.docs.map(d=>d.data()).sort((a,b)=>a.date.localeCompare(b.date));render()},fail));
@@ -291,7 +291,7 @@ const canEditTask=t=>S.admin||t.createdBy===S.user.uid||t.whoId===S.user.uid;
 
 /* ── UI pieces ── */
 const TABS0=[['ket-qua','Kết quả'],['ke-hoach','Kế hoạch'],['content','Content plan'],['bai-dang','Chỉ số bài đăng']];
-const TABS=TABS0;const tabsFor=()=>S.admin?[...TABS0,['thanh-vien','Thành viên']]:TABS0;
+const TABS=TABS0;const tabsFor=()=>S.owner?[...TABS0,['thanh-vien','Thành viên']]:TABS0;
 const mnav=()=>`<div class="mnav"><button data-act="mon" data-d="-1" ${S.M<=MIN_M?'disabled':''} aria-label="Tháng trước">‹</button><b>Tháng ${+S.M.slice(5)}/${S.M.slice(0,4)}</b><button data-act="mon" data-d="1" ${S.M>=addM(CUR,1)?'disabled':''} aria-label="Tháng sau">›</button></div>`;
 const bar=(h,extra='')=>`<div class="bar"><h1>${h}</h1><div class="row">${extra}${mnav()}</div></div>`;
 const status=(o,name)=>!o||o.st==='loading'?`<span class="tag n">Đang lấy ${name}…</span>`:o.st==='error'?`<span class="tag late">${name}: lỗi</span> <span class="hint">${esc(o.err)}</span>`:`<span class="tag ok">${name} · ${o.at||'ok'}</span>${o.err?` <span class="hint">${esc(o.err)}</span>`:''}`;
@@ -421,19 +421,19 @@ V['bai-dang']=()=>{
 };
 
 V['thanh-vien']=()=>{
-  if(!S.admin)return '<p class="hint">Chỉ quản trị xem được trang này.</p>';
+  if(!S.owner)return '<p class="hint">Chỉ Trân xem được trang này.</p>';
   const L=S.access||[],seen=Object.fromEntries((S.members||[]).map(m=>[String(m.email||'').toLowerCase(),m]));
-  let h=bar('Thành viên')+`<div class="purpose">Chỉ những tài khoản có trong danh sách này (và quản trị) mới vào được web. Khi thêm người mới, web tạo tài khoản và <b>gửi email để họ tự đặt mật khẩu</b> — Trân không cần biết mật khẩu của ai.</div>`;
-  h+=`<section class="card" style="margin-bottom:16px"><h2>Thêm thành viên</h2><form id="accF" class="form"><label>Email<input id="aE" type="email" required placeholder="ten@gmail.com"></label><label>Tên hiển thị<input id="aN" required placeholder="VD: Hà"></label><label>Vai trò<select id="aR"><option value="member">Team marketing</option><option value="admin">Quản trị</option></select></label><div class="row wide"><button class="btn lime">Thêm & gửi email đặt mật khẩu</button><span class="hint" id="accMsg"></span></div></form></section>`;
-  h+=`<section class="card"><h2>Danh sách (${L.length})</h2><div class="scroll"><table><thead><tr><th>Tên</th><th>Email</th><th>Vai trò</th><th>Lần vào gần nhất</th><th>Trạng thái</th><th></th></tr></thead><tbody>${L.map(a=>{const m=seen[a.id];const last=m&&m.lastSeen&&m.lastSeen.toDate?m.lastSeen.toDate().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'chưa vào';return `<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.email||a.id)}</td><td>${a.role==='admin'?'Quản trị':'Team marketing'}</td><td class="hint">${last}</td><td>${a.active===false?'<span class="tag late">đã khoá</span>':'<span class="tag ok">đang dùng</span>'}</td><td class="row" style="flex-wrap:nowrap"><button class="btn sm ghost" data-act="accReset" data-id="${esc(a.id)}">Gửi lại email mật khẩu</button><button class="btn sm ${a.active===false?'ghost':'danger'}" data-act="accToggle" data-id="${esc(a.id)}">${a.active===false?'Mở lại':'Khoá'}</button></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">Chưa có thành viên nào.</td></tr>'}</tbody></table></div><p class="hint">Khoá = không vào web Social được nữa (tài khoản vẫn còn trên Firebase). Quản trị luôn vào được: ${ADMIN_EMAILS.join(', ')} và người có vai trò Quản trị trong danh sách này. Tài khoản web Social tách riêng hoàn toàn với PMS.</p></section>`;
+  let h=bar('Thành viên')+`<div class="purpose">Chỉ Trân thấy trang này. Chỉ những tài khoản có trong danh sách mới vào được web. Thêm người mới: <b>tự đặt mật khẩu</b> rồi gửi cho họ, hoặc để trống ô mật khẩu để web <b>gửi email cho họ tự đặt</b>.</div>`;
+  h+=`<section class="card" style="margin-bottom:16px"><h2>Thêm thành viên</h2><form id="accF" class="form"><label>Email<input id="aE" type="email" required placeholder="ten@gmail.com"></label><label>Tên hiển thị<input id="aN" required placeholder="VD: Hà"></label><label>Mật khẩu <small>(tối thiểu 6 ký tự, để trống = gửi email)</small><input id="aP" type="text" minlength="6" autocomplete="new-password" placeholder="để trống nếu muốn gửi email"></label><label>Vai trò<select id="aR"><option value="member">Team marketing</option><option value="admin">Quản trị (sửa mục tiêu, không vào trang Thành viên)</option></select></label><div class="row wide"><button class="btn lime">Thêm thành viên</button><span class="hint" id="accMsg"></span></div></form></section>`;
+  h+=`<section class="card"><h2>Danh sách (${L.length})</h2><div class="scroll"><table><thead><tr><th>Tên</th><th>Email</th><th>Vai trò</th><th>Lần vào gần nhất</th><th>Trạng thái</th><th></th></tr></thead><tbody>${L.map(a=>{const m=seen[a.id];const last=m&&m.lastSeen&&m.lastSeen.toDate?m.lastSeen.toDate().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'chưa vào';return `<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.email||a.id)}</td><td>${a.role==='admin'?'Quản trị':'Team marketing'}</td><td class="hint">${last}</td><td>${a.active===false?'<span class="tag late">đã khoá</span>':'<span class="tag ok">đang dùng</span>'}</td><td class="row" style="flex-wrap:nowrap"><button class="btn sm ghost" data-act="accReset" data-id="${esc(a.id)}">Gửi lại email mật khẩu</button><button class="btn sm ${a.active===false?'ghost':'danger'}" data-act="accToggle" data-id="${esc(a.id)}">${a.active===false?'Mở lại':'Khoá'}</button></td></tr>`}).join('')||'<tr><td colspan="6" class="hint">Chưa có thành viên nào.</td></tr>'}</tbody></table></div><p class="hint">Khoá = không vào web Social được nữa (tài khoản vẫn còn trên Firebase). Trân (${ADMIN_EMAILS.join(', ')}) luôn vào được. Tài khoản web Social tách riêng hoàn toàn với PMS.</p></section>`;
   return h;
 };
-async function addMember(email,name,role){
+async function addMember(email,name,role,pwIn){
   email=email.trim().toLowerCase();const app2=initializeApp(FBCFG,'add-'+Date.now()),a2=getAuth(app2);let created=false;
-  try{const pw=crypto.getRandomValues(new Uint32Array(4)).join('-')+'Aa!';await createUserWithEmailAndPassword(a2,email,pw);created=true;await signOut(a2)}
-  catch(e){if(e.code!=='auth/email-already-in-use')throw e}
+  try{const pw=pwIn||crypto.getRandomValues(new Uint32Array(4)).join('-')+'Aa!';await createUserWithEmailAndPassword(a2,email,pw);created=true;await signOut(a2)}
+  catch(e){if(e.code!=='auth/email-already-in-use')throw e;if(pwIn)throw Object.assign(new Error('Email này đã có tài khoản nên không đặt được mật khẩu mới — bấm “Gửi lại email mật khẩu” ở danh sách.'),{code:'exists'})}
   await setDoc(doc(db,'social_access',email),{email,name,role,active:true,addedBy:S.user.email,addedAt:serverTimestamp()},{merge:true});
-  await sendPasswordResetEmail(auth,email);
+  if(!pwIn)await sendPasswordResetEmail(auth,email);
   return created;
 }
 /* ── render ── */
@@ -555,7 +555,7 @@ document.addEventListener('submit',async e=>{
     const data={title:$('tT').value.trim(),whoId:wid,who:who?(who.name||who.email):'',due,week:due&&due.slice(0,7)===S.M?weekOf(due):+f.dataset.w,status:st,kpi:$('tK').value,note:$('tN').value.trim(),
       doneAt:st==='done'?(old&&old.doneAt||nowLocal()):null,month:S.M,updatedAt:serverTimestamp()};
     await safe(()=>id?updateDoc(doc(db,'social_tasks',id),data):addDoc(collection(db,'social_tasks'),{...data,createdBy:S.user.uid,createdByName:S.me?.name||S.user.email,createdAt:serverTimestamp()}));dlg('')}
-  if(f.id==='accF'){const msg=$('accMsg');msg.textContent='Đang thêm…';try{const c=await addMember($('aE').value,$('aN').value.trim(),$('aR').value);msg.textContent=(c?'Đã tạo tài khoản':'Email này đã có tài khoản')+' — đã gửi email đặt mật khẩu tới '+$('aE').value.trim()+'.';f.reset()}catch(x){msg.textContent='Không thêm được: '+(x.code||x.message)}return}
+  if(f.id==='accF'){const msg=$('accMsg');msg.textContent='Đang thêm…';try{const pw=$('aP').value;if(pw&&pw.length<6){msg.textContent='Mật khẩu cần ít nhất 6 ký tự.';return}const c=await addMember($('aE').value,$('aN').value.trim(),$('aR').value,pw);msg.textContent=pw?'Đã tạo tài khoản '+$('aE').value.trim()+' với mật khẩu Trân vừa đặt — gửi mật khẩu cho họ qua tin nhắn riêng.':(c?'Đã tạo tài khoản':'Email này đã có tài khoản')+' — đã gửi email đặt mật khẩu tới '+$('aE').value.trim()+'.';f.reset()}catch(x){msg.textContent='Không thêm được: '+(x.code==='exists'?x.message:x.code||x.message)}return}
   if(f.id==='cpF'){const d={};f.querySelectorAll('[data-c]').forEach(i=>d[i.dataset.c]=i.value.trim());d.stt=d.stt?+d.stt:null;const id=f.dataset.id;
     if(!id){d.month=S.M;d.order=(S.cp[S.M]||[]).length;d.createdBy=S.user.uid}d.updatedAt=serverTimestamp();
     await safe(()=>id?updateDoc(doc(db,'social_content',id),d):addDoc(collection(db,'social_content'),d));dlg('')}
@@ -624,7 +624,7 @@ window.xyMigrate=async function(){
 onAuthStateChanged(auth,async u=>{
   unsubs.forEach(x=>x());unsubs=[];S.err='';
   if(!u){S.user=false;S.me=null;S.admin=false;render();return}
-  S.user=u;S.admin=ADMIN_EMAILS.includes((u.email||'').toLowerCase());S.me={name:u.displayName||''};
+  S.user=u;S.owner=S.admin=ADMIN_EMAILS.includes((u.email||'').toLowerCase());S.me={name:u.displayName||''};
   if(!S.me.name)S.me.name=u.email.split('@')[0];
   S.denied=false;
   if(!S.admin){try{const a=await getDoc(doc(db,'social_access',u.email.toLowerCase()));if(a.exists()&&a.data().active!==false){S.me.name=a.data().name||S.me.name;if(a.data().role==='admin')S.admin=true}else S.denied=true}catch(e){S.denied=true}}
