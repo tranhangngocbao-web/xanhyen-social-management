@@ -174,6 +174,7 @@ const PANCAKE_API='https://pms-xanhyenv2.vercel.app/api/pancake-stats';
 
 /* ── helpers ── */
 const vnNow=()=>new Date(Date.now()+7*3600e3);
+const MIN_M='2026-12';
 const TODAY=vnNow().toISOString().slice(0,10),CUR=TODAY.slice(0,7);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n==null||n===''?'–':Number(n).toLocaleString('vi-VN');
@@ -207,7 +208,7 @@ const CROSS=['Chưa đánh dấu','Đã đăng FB + IG','Chỉ FB','Chỉ IG'];
 const CPF=[['type','Loại'],['date','Lịch đăng bài'],['hook','Ý tưởng / Hook'],['outline','Outline / Note đi quay'],['script','Kịch bản / content / brief'],['caption','Caption'],['product','Thành phẩm'],['status','Status'],['deadline','Deadline'],['linkAir','Link bài air'],['note','Ghi chú sản xuất'],['cross','Đăng chéo FB / IG']];
 
 /* ── state ── */
-const S={cp:{},cpf:'all',user:null,me:null,admin:false,tab:(location.hash.slice(1)||'ket-qua'),M:CUR,wk:'all',plat:'all',sort:['date',-1],
+const S={cp:{},cpf:'all',user:null,me:null,admin:false,tab:(location.hash.slice(1)||'ket-qua'),M:CUR<MIN_M?MIN_M:CUR,wk:'all',plat:'all',sort:['date',-1],
   months:{},tasks:{},tt:{},members:[],daily:[],meta:{},pan:{},err:''};
 let unsubs=[];
 
@@ -276,7 +277,7 @@ const canEditTask=t=>S.admin||t.createdBy===S.user.uid||t.whoId===S.user.uid;
 
 /* ── UI pieces ── */
 const TABS=[['ket-qua','Kết quả'],['ke-hoach','Kế hoạch'],['content','Content plan'],['bai-dang','Chỉ số bài đăng']];
-const mnav=()=>`<div class="mnav"><button data-act="mon" data-d="-1" aria-label="Tháng trước">‹</button><b>Tháng ${+S.M.slice(5)}/${S.M.slice(0,4)}</b><button data-act="mon" data-d="1" ${S.M>=addM(CUR,1)?'disabled':''} aria-label="Tháng sau">›</button></div>`;
+const mnav=()=>`<div class="mnav"><button data-act="mon" data-d="-1" ${S.M<=MIN_M?'disabled':''} aria-label="Tháng trước">‹</button><b>Tháng ${+S.M.slice(5)}/${S.M.slice(0,4)}</b><button data-act="mon" data-d="1" ${S.M>=addM(CUR,1)?'disabled':''} aria-label="Tháng sau">›</button></div>`;
 const bar=(h,extra='')=>`<div class="bar"><h1>${h}</h1><div class="row">${extra}${mnav()}</div></div>`;
 const status=(o,name)=>!o||o.st==='loading'?`<span class="tag n">Đang lấy ${name}…</span>`:o.st==='error'?`<span class="tag late">${name}: lỗi</span> <span class="hint">${esc(o.err)}</span>`:`<span class="tag ok">${name} · ${o.at||'ok'}</span>${o.err?` <span class="hint">${esc(o.err)}</span>`:''}`;
 const goal=m=>{const g=S.months[m];return g&&g.goal?`<div class="purpose"><b>Mục tiêu ${mName(m)}: ${esc(g.goal)}</b>${g.why?`<br>${esc(g.why)}`:''}</div>`:''};
@@ -306,8 +307,8 @@ V['ket-qua']=()=>{
   const postStat=k=>{const x=p7(k);return `<div class="stat"><span>Bài 7 ngày qua</span><b>${x.n}</b></div><div class="stat"><span>Lượt thích / tương tác bài 7 ngày</span><b style="font-size:15px">${fmt(x.l)} · ${fmt(x.i)}</b></div>`};
   h+=`<div class="sec">2 · Chỉ số hiện tại trên các trang <span class="hint" style="text-transform:none;letter-spacing:0;font-weight:500">· hôm nay ${dm(TODAY)}</span></div>`;
   h+=`<div class="plats">${card('fb',fol('fb',cm.fb?.page?.followers??null)+postStat('fb'))}${card('ig',fol('ig',cm.ig?.account?.followers??null)+postStat('ig'))}${card('tt',postStat('tt')+'<p class="hint" style="margin:4px 0">Người theo dõi TikTok: chưa kết nối API.</p>')}${card('zl','')}</div>`;
-  const rows=[];for(let i=13;i>=0;i--){const d=addD(TODAY,-i),x=day(d)||{};rows.push({date:d,...Object.fromEntries(CH.map(c=>[c,(x[c]||{}).inbox||0])),nc:CH.reduce((s,c)=>s+((x[c]||{}).newInbox||0),0)})}
-  h+=`<div class="grid2" style="margin-top:16px"><section class="card"><h2>Lượt nhắn tin mỗi ngày<small>14 ngày gần nhất · Pancake</small></h2>${stack(rows)}</section><section class="card"><h2>Theo ngày</h2><div class="scroll"><table><thead><tr><th>Ngày</th><th class="r">Tin nhắn</th><th class="r">Khách mới</th><th class="r">Follow FB</th><th class="r">Follow IG</th></tr></thead><tbody>${rows.slice().reverse().map(r=>{const s=S.daily.find(x=>x.date===r.date);return `<tr><td>${dm(r.date)}</td><td class="r">${fmt(CH.reduce((a,c)=>a+r[c],0))}</td><td class="r">${fmt(r.nc)}</td><td class="r">${fmt(s?.fb)}</td><td class="r">${fmt(s?.ig)}</td></tr>`}).join('')}</tbody></table></div><p class="hint">Số người theo dõi được ghi lại mỗi ngày có người mở web (bắt đầu từ ${S.daily[0]?dm(S.daily[0].date):'hôm nay'}).</p></section></div>`;
+  const rows=[];for(let i=13;i>=0;i--){const d=addD(TODAY,-i);if(d<MIN_M+'-01')continue;const x=day(d)||{};rows.push({date:d,...Object.fromEntries(CH.map(c=>[c,(x[c]||{}).inbox||0])),nc:CH.reduce((s,c)=>s+((x[c]||{}).newInbox||0),0)})}
+  h+=`<div class="grid2" style="margin-top:16px"><section class="card"><h2>Lượt nhắn tin mỗi ngày<small>14 ngày gần nhất (từ 1/12) · Pancake</small></h2>${stack(rows)}</section><section class="card"><h2>Theo ngày</h2><div class="scroll"><table><thead><tr><th>Ngày</th><th class="r">Tin nhắn</th><th class="r">Khách mới</th><th class="r">Follow FB</th><th class="r">Follow IG</th></tr></thead><tbody>${rows.slice().reverse().map(r=>{const s=S.daily.find(x=>x.date===r.date);return `<tr><td>${dm(r.date)}</td><td class="r">${fmt(CH.reduce((a,c)=>a+r[c],0))}</td><td class="r">${fmt(r.nc)}</td><td class="r">${fmt(s?.fb)}</td><td class="r">${fmt(s?.ig)}</td></tr>`}).join('')}</tbody></table></div><p class="hint">Số người theo dõi được ghi lại mỗi ngày có người mở web (bắt đầu từ ${S.daily[0]?dm(S.daily[0].date):'hôm nay'}).</p></section></div>`;
   return h;
 };
 
@@ -423,7 +424,7 @@ async function importCP(file){
   if(!XLSX)XLSX=await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
   const wb=XLSX.read(await file.arrayBuffer(),{cellDates:true});
   const yr=+S.M.slice(0,4),found=[];
-  for(const name of wb.SheetNames){const mm=name.match(/T(\d{1,2})\b/i);if(!mm)continue;const month=yr+'-'+String(+mm[1]).padStart(2,'0');
+  for(const name of wb.SheetNames){const mm=name.match(/T(\d{1,2})\b/i);if(!mm)continue;const month=yr+'-'+String(+mm[1]).padStart(2,'0');if(month<MIN_M)continue;
     const sh=wb.Sheets[name];for(const a in sh){const c=sh[a];if(a[0]!=='!'&&c&&c.l&&c.l.Target){c.v=c.l.Target;c.t='s';delete c.w}}
     const A=XLSX.utils.sheet_to_json(sh,{header:1,defval:'',raw:true});const hi=A.findIndex(r=>String(r[0]).trim()==='STT');if(hi<0)continue;
     const H=A[hi].map(x=>String(x).trim().toLowerCase()),col=re=>H.findIndex(x=>re.test(x));
@@ -435,7 +436,7 @@ async function importCP(file){
       const di=toISO(o.date);rows.push({...Object.fromEntries(Object.entries(o).map(([a,b])=>[a,b instanceof Date?'':String(b).trim()])),date:di,dateNote:di?'':String(o.date).trim(),deadline:toISO(o.deadline),stt:+first||null,order:rows.length,month});}
     let proposal='',meeting='';for(let q=k;q<A.length;q++){const t=String(A[q][0]).trim();if(/^đề xuất/i.test(t))proposal=String((A[q+1]||[])[0]||'').trim();if(/^meeting note/i.test(t))meeting=String((A[q+1]||[])[0]||'').trim();}
     found.push({name,month,rows,cp:{title:String(A[0][0]||'').trim(),objective:String((A[1]||[])[0]||'').trim(),proposal,meeting}});}
-  if(!found.length){alert('Không tìm thấy sheet dạng "ACTION PLAN T..." có dòng tiêu đề STT.');return}
+  if(!found.length){alert('Không tìm thấy sheet "ACTION PLAN T..." từ tháng 12/2026 trở đi (các tháng trước đã bỏ).');return}
   if(!confirm('Tìm thấy: '+found.map(f=>f.name+' → '+mName(f.month)+' ('+f.rows.length+' dòng)').join('; ')+'.\nNhập vào web? Content plan của các tháng này trên web sẽ được thay bằng bản từ Excel.'))return;
   for(const f of found){const old=await getDocs(query(collection(db,'social_content'),where('month','==',f.month)));for(const d of old.docs)await deleteDoc(doc(db,'social_content',d.id));
     for(const r of f.rows)await addDoc(collection(db,'social_content'),{...r,createdBy:S.user.uid,updatedAt:serverTimestamp()});
@@ -448,7 +449,7 @@ const safe=async f=>{try{await f()}catch(e){alert('Không lưu được: '+e.mes
 document.addEventListener('click',async e=>{
   const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
   if(a==='close'){if(e.target===el||el.tagName==='BUTTON')dlg('');return}
-  if(a==='mon'){S.M=addM(S.M,+el.dataset.d);S.wk='all';listen();render()}
+  if(a==='mon'){const nm=addM(S.M,+el.dataset.d);if(nm<MIN_M)return;S.M=nm;S.wk='all';listen();render()}
   if(a==='wk'){S.wk=el.dataset.w==='all'?'all':+el.dataset.w;render()}
   if(a==='plat'){S.plat=el.dataset.p;render()}
   if(a==='sort'){const k=el.dataset.k;S.sort=S.sort[0]===k?[k,-S.sort[1]]:[k,-1];render()}
