@@ -195,7 +195,7 @@ const weekOf=d=>{const n=+d.slice(8,10);return n<=7?0:n<=14?1:n<=21?2:3};
 const PL={fb:{n:'Facebook',c:'#1877F2'},ig:{n:'Instagram',c:'#E1306C'},tt:{n:'TikTok',c:'#202613'},zl:{n:'Zalo',c:'#2BB3E6'}};
 const CH=['fb','ig','tt','zl'];
 const KPI=[
-  ['tt_follow','Người theo dõi mới','TikTok Studio · 8:00 mỗi sáng','sum','tt'],
+  ['tt_follow','Người theo dõi mới','TikTok Studio · 22h mỗi tối','sum','tt'],
   ['posts_tt','Video đăng','TikTok','sum','tt'],
   ['tt_avgv','Lượt xem TB / video','TikTok','avg','tt'],
   ['tt_avgss','Lưu + chia sẻ TB / video','TikTok','avg','tt'],
@@ -597,7 +597,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')dlg('')});
 window.addEventListener('hashchange',()=>{S.tab=location.hash.slice(1)||'ket-qua';render()});
 
-/* ── TikTok: nhận số liệu từ TikTok Studio (chạy 8:00 mỗi sáng) ── */
+/* ── TikTok: nhận số liệu từ TikTok Studio (chạy 22h mỗi tối) ── */
 window.xyTikTokSync=async function(p){
   if(!S.user)throw new Error('Chưa đăng nhập web Social');
   const items=(p.items||[]).filter(x=>x.id&&x.date&&x.date>='2026-10-01');let n=0;
