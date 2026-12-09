@@ -108,11 +108,13 @@ async function facebook(token, from, to, errors) {
     raw = (await collect(first, from, x => vnDate(x.created_time))).filter(x => vnDate(x.created_time) <= to);
   } catch (e) { errors.push({ where: 'facebook bài', error: e.message }); }
   const posts = await pool(raw, 4, async (p) => {
-    const ins = await insights(p.id, ['post_media_view', 'post_clicks'], pageToken, errors, 'facebook bài');
+    const isVid = /video/.test(p.status_type || '');
+    const ins = await insights(p.id, isVid ? ['post_media_view', 'post_clicks', 'post_video_avg_time_watched'] : ['post_media_view', 'post_clicks'], pageToken, errors, 'facebook bài');
     return {
       id: p.id, date: vnDate(p.created_time), text: (p.message || '').slice(0, 140), link: p.permalink_url || '',
       type: p.status_type || '', likes: p.reactions?.summary?.total_count ?? null, comments: p.comments?.summary?.total_count ?? null,
       shares: p.shares?.count ?? 0, views: ins.post_media_view ?? null, reach: null, clicks: ins.post_clicks ?? null,
+      avgWatch: ins.post_video_avg_time_watched != null ? Math.round(ins.post_video_avg_time_watched / 100) / 10 : null,
     };
   });
   return {
@@ -129,11 +131,13 @@ async function instagram(igId, token, from, errors, to) {
   }, token);
   const raw = (await collect(first, from, x => vnDate(x.timestamp))).filter(x => !to || vnDate(x.timestamp) <= to);
   const media = await pool(raw, 4, async (m) => {
-    const ins = await insights(m.id, ['views', 'reach', 'saved', 'shares'], token, errors, 'instagram bài');
+    const isReel = (m.media_product_type || '') === 'REELS';
+    const ins = await insights(m.id, isReel ? ['views', 'reach', 'saved', 'shares', 'ig_reels_avg_watch_time'] : ['views', 'reach', 'saved', 'shares'], token, errors, 'instagram bài');
     return {
       id: m.id, date: vnDate(m.timestamp), text: (m.caption || '').slice(0, 140), link: m.permalink || '',
       type: m.media_product_type || m.media_type || '', likes: m.like_count ?? null, comments: m.comments_count ?? null,
       shares: ins.shares ?? null, views: ins.views ?? null, reach: ins.reach ?? null, saved: ins.saved ?? null,
+      avgWatch: ins.ig_reels_avg_watch_time != null ? Math.round(ins.ig_reels_avg_watch_time / 100) / 10 : null,
     };
   });
   return { account: { id: acc.id, username: acc.username, followers: acc.followers_count ?? null, mediaCount: acc.media_count ?? null }, media };
