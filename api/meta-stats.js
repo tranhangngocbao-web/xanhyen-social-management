@@ -105,7 +105,7 @@ async function facebook(token, from, to, errors) {
       fields: 'id,created_time,message,permalink_url,status_type,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)',
       since: String(since), until: String(until), limit: '50',
     }, pageToken);
-    raw = await collect(first, from, x => vnDate(x.created_time));
+    raw = (await collect(first, from, x => vnDate(x.created_time))).filter(x => vnDate(x.created_time) <= to);
   } catch (e) { errors.push({ where: 'facebook bài', error: e.message }); }
   const posts = await pool(raw, 4, async (p) => {
     const ins = await insights(p.id, ['post_media_view', 'post_clicks'], pageToken, errors, 'facebook bài');
@@ -122,12 +122,12 @@ async function facebook(token, from, to, errors) {
   };
 }
 
-async function instagram(igId, token, from, errors) {
+async function instagram(igId, token, from, errors, to) {
   const acc = await graph(igId, { fields: 'id,username,followers_count,media_count' }, token);
   const first = await graph(`${igId}/media`, {
     fields: 'id,caption,media_type,media_product_type,timestamp,permalink,like_count,comments_count', limit: '50',
   }, token);
-  const raw = await collect(first, from, x => vnDate(x.timestamp));
+  const raw = (await collect(first, from, x => vnDate(x.timestamp))).filter(x => !to || vnDate(x.timestamp) <= to);
   const media = await pool(raw, 4, async (m) => {
     const ins = await insights(m.id, ['views', 'reach', 'saved', 'shares'], token, errors, 'instagram bài');
     return {
@@ -178,7 +178,7 @@ export default async function handler(req, res) {
     const fb = await facebook(token, from, to, errors);
     out.fb = { page: fb.page, posts: fb.posts };
     if (fb.igId) {
-      try { out.ig = await instagram(fb.igId, fb.pageToken, from, errors); }
+      try { out.ig = await instagram(fb.igId, fb.pageToken, from, errors, to); }
       catch (e) { errors.push({ where: 'instagram', error: e.message }); }
     } else errors.push({ where: 'instagram', error: 'Trang chưa liên kết tài khoản Instagram doanh nghiệp.' });
   } catch (e) {
