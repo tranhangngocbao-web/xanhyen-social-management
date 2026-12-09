@@ -191,21 +191,27 @@ const weekOf=d=>{const n=+d.slice(8,10);return n<=7?0:n<=14?1:n<=21?2:3};
 const PL={fb:{n:'Facebook',c:'#1877F2'},ig:{n:'Instagram',c:'#E1306C'},tt:{n:'TikTok',c:'#202613'},zl:{n:'Zalo',c:'#2BB3E6'}};
 const CH=['fb','ig','tt','zl'];
 const KPI=[
-  ['posts_fb','Bài đăng Facebook','Meta'],
-  ['posts_ig','Bài đăng Instagram','Meta'],
-  ['posts_tt','Bài đăng TikTok','nhập tay'],
-  ['views','Lượt xem bài đăng','Meta + TikTok nhập tay'],
-  ['inter','Tương tác bài đăng','thích + bình luận + chia sẻ'],
-  ['msgs','Lượt nhắn tin','Pancake · 4 kênh'],
-  ['newcus','Khách mới nhắn tin','Pancake · 4 kênh'],
-  ['follow','Người theo dõi mới','FB + IG · từ ảnh chụp hằng ngày'],
+  ['tt_follow','Người theo dõi mới','TikTok Studio · 8:00 mỗi sáng','sum','tt'],
+  ['posts_tt','Video đăng','TikTok','sum','tt'],
+  ['tt_avgv','Lượt xem TB / video','TikTok','avg','tt'],
+  ['tt_avgss','Lưu + chia sẻ TB / video','TikTok','avg','tt'],
+  ['tt_hero','Bài chủ lực đạt chuẩn','đánh dấu "Chủ lực" ở Content plan','hero','tt'],
+  ['posts_fb','Bài đăng Facebook','Meta','sum','meta'],
+  ['fb_avgv','Lượt xem TB / bài Facebook','Meta','avg','meta'],
+  ['posts_ig','Bài đăng Instagram','Meta','sum','meta'],
+  ['ig_avgv','Lượt xem TB / bài Instagram','Meta','avg','meta'],
+  ['ig_avgss','Lưu + chia sẻ TB / bài Instagram','Meta','avg','meta'],
+  ['msgs','Lượt nhắn tin','Pancake · 4 kênh','sum','msg'],
+  ['newcus','Khách mới nhắn tin','Pancake · 4 kênh','sum','msg'],
 ];
+const KG={tt:'TikTok · kênh chủ lực',meta:'Meta (Facebook + Instagram) · đăng chéo',msg:'Tin nhắn'};
+const KSUG={tt_follow:170,posts_tt:8,tt_avgv:5000,tt_avgss:100,tt_hero_v:40000,tt_hero_ss:300,posts_fb:12,fb_avgv:500,posts_ig:12,ig_avgv:800,ig_avgss:3,msgs:22800,newcus:1200};
 const TST={todo:'Cần làm',doing:'Đang làm',done:'Xong'};
 const CPS=['Ideas💡','Doing✍️','Scripyt','Fix Scripts 🛠','Edit video 📹','Phê duyệt ❤️','Schedule 🗓','Đã done','Đã air ✔️','Hủy bỏ ❌'];
 const CPC={'Ideas💡':0,'Doing✍️':1,'Scripyt':1,'Fix Scripts 🛠':2,'Edit video 📹':2,'Phê duyệt ❤️':4,'Schedule 🗓':3,'Đã done':5,'Đã air ✔️':6,'Hủy bỏ ❌':7};
 const CPT=['Clip','Clip (không voice off, chỉ nhạc nền)','Hình (carousel)','Hình','Story','Thread'];
 const CROSS=['Chưa đánh dấu','Đã đăng FB + IG','Chỉ FB','Chỉ IG'];
-const CPF=[['type','Loại'],['date','Lịch đăng bài'],['hook','Ý tưởng / Hook'],['outline','Outline / Note đi quay'],['script','Kịch bản / content / brief'],['caption','Caption'],['product','Thành phẩm'],['status','Status'],['deadline','Deadline'],['linkAir','Link bài air'],['note','Ghi chú sản xuất'],['cross','Đăng chéo FB / IG']];
+const CPF=[['hero','Chủ lực'],['type','Loại'],['date','Lịch đăng bài'],['hook','Ý tưởng / Hook'],['outline','Outline / Note đi quay'],['script','Kịch bản / content / brief'],['caption','Caption'],['product','Thành phẩm'],['status','Status'],['deadline','Deadline'],['linkAir','Link bài air'],['note','Ghi chú sản xuất'],['cross','Đăng chéo FB / IG']];
 
 /* ── state ── */
 const S={cp:{},cpf:'all',user:null,me:null,admin:false,tab:(location.hash.slice(1)||'ket-qua'),M:CUR<MIN_M?MIN_M:CUR,wk:'all',plat:'all',sort:['date',-1],
@@ -245,6 +251,7 @@ function listen(){
   unsubs.push(onSnapshot(query(collection(db,'social_tasks'),where('month','==',m)),s=>{S.tasks[m]=s.docs.map(d=>({id:d.id,...d.data()}));render()},fail));
   unsubs.push(onSnapshot(query(collection(db,'social_content'),where('month','==',m)),s=>{S.cp[m]=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order??999)-(b.order??999)||(a.date||'').localeCompare(b.date||''));render()},fail));
   unsubs.push(onSnapshot(query(collection(db,'social_tiktok'),where('month','==',m)),s=>{S.tt[m]=s.docs.map(d=>({id:d.id,...d.data()}));render()},fail));
+  unsubs.push(onSnapshot(doc(db,'social_meta','tiktok'),s=>{S.ttsync=s.exists()?s.data():null;render()},()=>{}));
   unsubs.push(onSnapshot(collection(db,'social_members'),s=>{S.members=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));render()},fail));
   const from=addD(m+'-01',-8)<addD(TODAY,-40)?addD(m+'-01',-8):addD(TODAY,-40);
   unsubs.push(onSnapshot(query(collection(db,'social_daily'),where('date','>=',from)),s=>{S.daily=s.docs.map(d=>d.data()).sort((a,b)=>a.date.localeCompare(b.date));render()},fail));
@@ -258,18 +265,25 @@ const ttPosts=m=>(S.tt[m]||[]).map(p=>({...p,pl:'tt',text:p.title}));
 const allPosts=m=>[...fbPosts(m),...igPosts(m),...ttPosts(m)];
 const inR=(d,a,b)=>d>=a&&d<=b;
 const panDays=(a,b)=>{const src=[...(S.pan[a.slice(0,7)]?.days||[]),...(S.pan[CUR]?.days||[])],seen={};return src.filter(d=>inR(d.date,a,b)&&!seen[d.date]&&(seen[d.date]=1))};
-const snapAt=d=>{let x=null;for(const s of S.daily)if(s.date<=d)x=s;return x};
+const snapAt=(d,k)=>{let x=null;for(const s of S.daily)if(s.date<=d&&(!k||s[k]!=null))x=s;return x};
+const vid=l=>((String(l||'').match(/video\/(\d+)/)||[])[1]||'');
+const heroIds=m=>new Set((S.cp[m]||[]).filter(r=>r.hero).map(r=>vid(r.linkAir)).filter(Boolean));
+const isHero=(p,m)=>p.hero||heroIds(m).has(vid(p.link)||p.vid||'');
 function actual(m,a,b){
-  const ps=allPosts(m).filter(p=>inR(p.date,a,b));const n=f=>ps.reduce((s,p)=>s+(+p[f]||0),0);
+  const ps=allPosts(m).filter(p=>inR(p.date,a,b));
   const pd=panDays(a,b);const sum=k=>pd.reduce((s,d)=>s+CH.reduce((t,c)=>t+((d[c]||{})[k]||0),0),0);
-  const s0=snapAt(addD(a,-1)),s1=snapAt(b>TODAY?TODAY:b);let follow=null;
-  if(s0&&s1&&s1.date>s0.date)follow=((s1.fb||0)+(s1.ig||0))-((s0.fb||0)+(s0.ig||0));
-  return {posts_fb:ps.filter(p=>p.pl==='fb').length,posts_ig:ps.filter(p=>p.pl==='ig').length,posts_tt:ps.filter(p=>p.pl==='tt').length,
-    views:n('views'),inter:n('likes')+n('comments')+n('shares'),msgs:sum('inbox'),newcus:sum('newInbox'),follow};
+  const of=pl=>ps.filter(p=>p.pl===pl),avg=(l,f)=>l.length?Math.round(l.reduce((s,p)=>s+f(p),0)/l.length):null;
+  const V=p=>+p.views||0,SS=p=>(+p.saved||0)+(+p.shares||0);
+  const s0=snapAt(addD(a,-1),'tt'),s1=snapAt(b>TODAY?TODAY:b,'tt');
+  const g=(S.months[m]||{}).targets||{},hv=g.tt_hero_v||40000,hss=g.tt_hero_ss||300,tt=of('tt');
+  const heroPlanned=(S.cp[m]||[]).filter(r=>r.hero&&(!r.date||inR(r.date,a,b))).length,heroOk=tt.filter(p=>isHero(p,m)&&V(p)>=hv&&SS(p)>=hss).length;
+  return {posts_fb:of('fb').length,posts_ig:of('ig').length,posts_tt:tt.length,
+    tt_follow:s0&&s1&&s1.date>s0.date?s1.tt-s0.tt:null,tt_avgv:avg(tt,V),tt_avgss:avg(tt,SS),tt_hero:heroOk,tt_hero_n:heroPlanned,
+    fb_avgv:avg(of('fb'),V),ig_avgv:avg(of('ig'),V),ig_avgss:avg(of('ig'),SS),msgs:sum('inbox'),newcus:sum('newInbox')};
 }
 function targets(m,wk){
   const g=S.months[m]||{},t=g.targets||{};if(wk==='all')return t;
-  const w=(g.weeks||[])[wk]||{},o={};KPI.forEach(([k])=>{o[k]=w[k]!=null&&w[k]!==''?+w[k]:(t[k]?Math.round(t[k]/4):0)});return o;
+  const w=(g.weeks||[])[wk]||{},o={};KPI.forEach(([k,,,kind])=>{o[k]=w[k]!=null&&w[k]!==''?+w[k]:kind==='hero'?0:kind==='avg'?(t[k]||0):(t[k]?Math.round(t[k]/4):0)});return o;
 }
 const daysIn=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5)+1;
 const elapsed=(a,b)=>TODAY<a?0:TODAY>=b?1:daysIn(a,TODAY)/daysIn(a,b);
@@ -287,12 +301,16 @@ function stack(rows){const mx=Math.max(1,...rows.map(r=>CH.reduce((a,k)=>a+r[k],
 const V={};
 V['ket-qua']=()=>{
   const m=S.M,W=WEEKS(m),sel=S.wk==='all'?{from:m+'-01',to:mEnd(m),label:'Cả tháng'}:W[S.wk];
-  const a=actual(m,sel.from,sel.to),t=targets(m,S.wk),el=elapsed(sel.from,sel.to),hasT=KPI.some(([k])=>t[k]);
+  const a=actual(m,sel.from,sel.to),t=targets(m,S.wk),el=elapsed(sel.from,sel.to),hasT=KPI.some(([k])=>t[k]);const ttS=S.ttsync;
   const tasks=(S.tasks[m]||[]).filter(x=>S.wk==='all'||x.week===S.wk),due=tasks.filter(x=>x.due&&x.due.slice(0,10)<=TODAY),okd=due.filter(x=>x.status==='done');
   const wkp=`<div class="pills"><button data-act="wk" data-w="all" class="${S.wk==='all'?'on':''}">Cả tháng</button>${W.map(w=>`<button data-act="wk" data-w="${w.i}" class="${S.wk===w.i?'on':''}">${w.label} · ${w.range}</button>`).join('')}</div>`;
-  let h=bar('Kết quả '+mName(m))+goal(m)+`<div class="row" style="margin-bottom:12px">${status(S.meta[m],'Meta')} ${status(S.pan[m],'Pancake')}</div>`;
+  let h=bar('Kết quả '+mName(m))+goal(m)+`<div class="row" style="margin-bottom:12px">${status(S.meta[m],'Meta')} ${status(S.pan[m],'Pancake')} ${ttS?`<span class="tag ok">TikTok · cập nhật ${esc(ttS.label||'')}</span>`:'<span class="tag n">TikTok: chưa có lần cập nhật nào</span>'}</div>`;
   h+=`<div class="sec">1 · Kết quả so với mục tiêu</div><div class="row" style="margin-bottom:12px">${wkp}</div><div class="grid2"><section class="card"><h2>${esc(sel.label)}<small>${dm(sel.from)} → ${dm(sel.to)} · vạch cam = tiến độ thời gian ${Math.round(el*100)}%</small></h2>`;
-  h+=hasT?KPI.map(([k,l,src])=>{const v=a[k],tg=t[k]||0,p=pct(v||0,tg);return `<div class="krow"><div><b>${l}</b><span class="src">${src}</span></div><div class="trk${p>=100?' hit':''}"><i style="width:${Math.min(p,100)}%"></i>${tg&&el>0&&el<1?`<span class="mark" style="left:${el*100}%"></span>`:''}</div><div class="kv">${v==null?'<span class="hint" style="font-size:12px">chưa đủ dữ liệu</span>':fmt(v)}<small>${tg?`/ ${fmt(tg)} · ${p}%`:'chưa đặt mục tiêu'}</small></div></div>`}).join(''):`<p class="hint">Chưa đặt mục tiêu cho ${mName(m)}. ${S.admin?'<button class="btn sm lime" data-act="goTab" data-t="ke-hoach">Đặt mục tiêu →</button>':'Trân sẽ đặt mục tiêu ở trang Kế hoạch.'}</p>`+KPI.map(([k,l])=>`<div class="stat"><span>${l}</span><b>${a[k]==null?'–':fmt(a[k])}</b></div>`).join('');
+  const krow=([k,l,src,kind])=>{let v=a[k],tg=t[k]||0;
+    if(kind==='hero'){const n=a.tt_hero_n,gt=(S.months[m]||{}).targets||{};const p=n?pct(v,n):0;return `<div class="krow"><div><b>${l}</b><span class="src">≥${fmt(gt.tt_hero_v||40000)} view & ≥${fmt(gt.tt_hero_ss||300)} lưu+chia sẻ</span></div><div class="trk${n&&p>=100?' hit':''}"><i style="width:${Math.min(p,100)}%"></i></div><div class="kv">${n?fmt(v)+' / '+n:'<span class="hint" style="font-size:12px">chưa chọn bài chủ lực</span>'}<small>${n?p+'% bài chủ lực':'đánh dấu ở Content plan'}</small></div></div>`}
+    const p=pct(v||0,tg),mk=kind!=='avg'&&tg&&el>0&&el<1;
+    return `<div class="krow"><div><b>${l}</b><span class="src">${src}${kind==='avg'?' · mục tiêu là mức trung bình':''}</span></div><div class="trk${p>=100?' hit':''}"><i style="width:${Math.min(p,100)}%"></i>${mk?`<span class="mark" style="left:${el*100}%"></span>`:''}</div><div class="kv">${v==null?'<span class="hint" style="font-size:12px">chưa đủ dữ liệu</span>':fmt(v)}<small>${tg?`/ ${fmt(tg)} · ${p}%`:'chưa đặt mục tiêu'}</small></div></div>`};
+  h+=(hasT?'':`<p class="hint">Chưa đặt mục tiêu cho ${mName(m)}. ${S.admin?'<button class="btn sm lime" data-act="goTab" data-t="ke-hoach">Đặt mục tiêu →</button>':'Trân sẽ đặt mục tiêu ở trang Kế hoạch.'}</p>`)+Object.entries(KG).map(([g,gl])=>`<div class="sec" style="margin:14px 0 2px">${gl}</div>`+KPI.filter(x=>x[4]===g&&(S.wk==='all'||x[3]!=='hero')).map(krow).join('')).join('');
   h+=`</section><div style="display:grid;gap:16px;align-content:start"><section class="card"><h2>Công việc team<small>${esc(sel.label)}</small></h2><div class="stat"><span>Tổng việc</span><b>${tasks.length}</b></div><div class="stat"><span>Đã xong</span><b>${tasks.filter(x=>x.status==='done').length}</b></div><div class="stat"><span>Tới hạn mà chưa xong</span><b class="${due.length-okd.length?'down':''}">${due.length-okd.length}</b></div><div class="stat"><span>Đúng hạn (trong số tới hạn)</span><b>${due.length?pct(okd.filter(x=>!x.doneAt||x.doneAt<=x.due).length,due.length)+'%':'–'}</b></div></section>`;
   const best=allPosts(m).filter(p=>inR(p.date,sel.from,sel.to)&&p.views).sort((x,y)=>y.views-x.views).slice(0,5);
   h+=`<section class="card"><h2>Bài nổi bật<small>theo lượt xem</small></h2>${best.length?best.map(p=>`<div class="stat"><span class="clip"><i class="dot" style="background:${PL[p.pl].c}"></i>${p.link?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.text||'(không có chữ)')}</a>`:esc(p.text)}</span><b style="font-size:14px">${fmt(p.views)}</b></div>`).join(''):'<p class="hint">Chưa có bài.</p>'}</section></div></div>`;
@@ -306,18 +324,18 @@ V['ket-qua']=()=>{
   const card=(k,extra)=>`<section class="card plat"><h3><i class="dot" style="background:${PL[k].c}"></i>${PL[k].n}</h3>${extra}<div class="stat"><span>Tin nhắn hôm nay</span><b>${fmt(msgOn(TODAY,k))}</b></div><div class="stat"><span>Hôm qua / TB 7 ngày</span><b style="font-size:15px">${fmt(msgOn(y,k))} · ${(last7(k)/7).toFixed(1).replace('.',',')}</b></div></section>`;
   const postStat=k=>{const x=p7(k);return `<div class="stat"><span>Bài 7 ngày qua</span><b>${x.n}</b></div><div class="stat"><span>Lượt thích / tương tác bài 7 ngày</span><b style="font-size:15px">${fmt(x.l)} · ${fmt(x.i)}</b></div>`};
   h+=`<div class="sec">2 · Chỉ số hiện tại trên các trang <span class="hint" style="text-transform:none;letter-spacing:0;font-weight:500">· hôm nay ${dm(TODAY)}</span></div>`;
-  h+=`<div class="plats">${card('fb',fol('fb',cm.fb?.page?.followers??null)+postStat('fb'))}${card('ig',fol('ig',cm.ig?.account?.followers??null)+postStat('ig'))}${card('tt',postStat('tt')+'<p class="hint" style="margin:4px 0">Người theo dõi TikTok: chưa kết nối API.</p>')}${card('zl','')}</div>`;
+  h+=`<div class="plats">${card('fb',fol('fb',cm.fb?.page?.followers??null)+postStat('fb'))}${card('ig',fol('ig',cm.ig?.account?.followers??null)+postStat('ig'))}${card('tt',fol('tt',(snapAt(TODAY,'tt')||{}).tt??null)+postStat('tt'))}${card('zl','')}</div>`;
   const rows=[];for(let i=13;i>=0;i--){const d=addD(TODAY,-i);if(d<MIN_M+'-01')continue;const x=day(d)||{};rows.push({date:d,...Object.fromEntries(CH.map(c=>[c,(x[c]||{}).inbox||0])),nc:CH.reduce((s,c)=>s+((x[c]||{}).newInbox||0),0)})}
-  h+=`<div class="grid2" style="margin-top:16px"><section class="card"><h2>Lượt nhắn tin mỗi ngày<small>14 ngày gần nhất (từ 1/12) · Pancake</small></h2>${stack(rows)}</section><section class="card"><h2>Theo ngày</h2><div class="scroll"><table><thead><tr><th>Ngày</th><th class="r">Tin nhắn</th><th class="r">Khách mới</th><th class="r">Follow FB</th><th class="r">Follow IG</th></tr></thead><tbody>${rows.slice().reverse().map(r=>{const s=S.daily.find(x=>x.date===r.date);return `<tr><td>${dm(r.date)}</td><td class="r">${fmt(CH.reduce((a,c)=>a+r[c],0))}</td><td class="r">${fmt(r.nc)}</td><td class="r">${fmt(s?.fb)}</td><td class="r">${fmt(s?.ig)}</td></tr>`}).join('')}</tbody></table></div><p class="hint">Số người theo dõi được ghi lại mỗi ngày có người mở web (bắt đầu từ ${S.daily[0]?dm(S.daily[0].date):'hôm nay'}).</p></section></div>`;
+  h+=`<div class="grid2" style="margin-top:16px"><section class="card"><h2>Lượt nhắn tin mỗi ngày<small>14 ngày gần nhất (từ 1/12) · Pancake</small></h2>${stack(rows)}</section><section class="card"><h2>Theo ngày</h2><div class="scroll"><table><thead><tr><th>Ngày</th><th class="r">Tin nhắn</th><th class="r">Khách mới</th><th class="r">Follow TikTok</th><th class="r">Follow FB</th><th class="r">Follow IG</th></tr></thead><tbody>${rows.slice().reverse().map(r=>{const s=S.daily.find(x=>x.date===r.date);return `<tr><td>${dm(r.date)}</td><td class="r">${fmt(CH.reduce((a,c)=>a+r[c],0))}</td><td class="r">${fmt(r.nc)}</td><td class="r">${fmt(s?.tt)}</td><td class="r">${fmt(s?.fb)}</td><td class="r">${fmt(s?.ig)}</td></tr>`}).join('')}</tbody></table></div><p class="hint">Follow TikTok ghi lúc 8:00 mỗi sáng; follow FB/IG ghi mỗi ngày có người mở web (bắt đầu từ ${S.daily[0]?dm(S.daily[0].date):'hôm nay'}).</p></section></div>`;
   return h;
 };
 
 V['ke-hoach']=()=>{
   const m=S.M,g=S.months[m]||{},t=g.targets||{},W=WEEKS(m),ts=S.tasks[m]||[];
   let h=bar('Kế hoạch '+mName(m),S.admin?`<button class="btn" data-act="editGoal">${g.targets?'Sửa mục tiêu':'Đặt mục tiêu tháng'}</button>`:'')+goal(m);
-  h+=`<section class="card"><h2>Mục tiêu ${mName(m)} chia theo tuần<small>${S.admin?'Bấm "Sửa mục tiêu" để chỉnh. Ô tuần để trống = chia đều tháng / 4.':'Chỉ Trân chỉnh được mục tiêu.'}</small></h2><div class="scroll"><table><thead><tr><th>Chỉ số</th><th class="r">Cả tháng</th>${W.map(w=>`<th class="r">${w.label}<br><span style="font-weight:400">${w.range}</span></th>`).join('')}</tr></thead><tbody>${KPI.map(([k,l])=>`<tr><td>${l}</td><td class="r"><b>${fmt(t[k]||0)}</b></td>${W.map(w=>`<td class="r">${fmt(targets(m,w.i)[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+  h+=`<section class="card"><h2>Mục tiêu ${mName(m)} chia theo tuần<small>${S.admin?'Bấm "Sửa mục tiêu" để chỉnh. Ô tuần để trống = chia đều tháng / 4.':'Chỉ Trân chỉnh được mục tiêu.'}</small></h2><div class="scroll"><table><thead><tr><th>Chỉ số</th><th class="r">Cả tháng</th>${W.map(w=>`<th class="r">${w.label}<br><span style="font-weight:400">${w.range}</span></th>`).join('')}</tr></thead><tbody>${Object.entries(KG).map(([g,gl])=>`<tr><td colspan="${W.length+2}" style="font-weight:700;color:var(--sage);background:var(--s50)">${gl}</td></tr>`+KPI.filter(x=>x[4]===g).map(([k,l,,kind])=>kind==='hero'?`<tr><td>${l}</td><td class="r" colspan="${W.length+1}">Mỗi bài chủ lực ≥ ${fmt(t.tt_hero_v||40000)} view & ≥ ${fmt(t.tt_hero_ss||300)} lưu + chia sẻ</td></tr>`:`<tr><td>${l}${kind==='avg'?' <span class="hint">(TB)</span>':''}</td><td class="r"><b>${fmt(t[k]||0)}</b></td>${W.map(w=>`<td class="r">${fmt(targets(m,w.i)[k])}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div></section>`;
   h+=`<div class="sec">Công việc theo tuần</div><div class="weeks">${W.map(w=>{const list=ts.filter(x=>x.week===w.i).sort((a,b)=>(a.due||'').localeCompare(b.due||'')),tw=targets(m,w.i),aw=actual(m,w.from,w.to),now=inR(TODAY,w.from,w.to);
-    return `<div class="wk${now?' now':''}"><h3>${w.label}<small>${w.range}${now?' · tuần này':''}</small></h3><div class="wt">${KPI.filter(([k])=>tw[k]).map(([k,l])=>`<div><span>${l}</span><b>${aw[k]==null?'–':fmt(aw[k])}/${fmt(tw[k])}</b></div>`).join('')||'<span class="hint">Chưa có mục tiêu tuần</span>'}</div>
+    return `<div class="wk${now?' now':''}"><h3>${w.label}<small>${w.range}${now?' · tuần này':''}</small></h3><div class="wt">${KPI.filter(([k,,,kind])=>tw[k]&&kind!=='hero').map(([k,l])=>`<div><span>${l}</span><b>${aw[k]==null?'–':fmt(aw[k])}/${fmt(tw[k])}</b></div>`).join('')||'<span class="hint">Chưa có mục tiêu tuần</span>'}</div>
     ${list.map(x=>{const late=x.status!=='done'&&x.due&&x.due.slice(0,16)<vnNow().toISOString().slice(0,16);return `<button class="task ${x.status}" data-act="task" data-id="${x.id}"><span class="ck ${x.status}"></span><span><span class="t">${esc(x.title)}</span><br><span class="m">${esc(x.who||'Chưa giao')} · ${x.due?dm(x.due)+' '+x.due.slice(11,16):'chưa có hạn'}</span> ${late?'<span class="tag late">quá hạn</span>':x.status==='doing'?'<span class="tag n">đang làm</span>':''}</span></button>`}).join('')}
     <button class="addl" data-act="newTask" data-w="${w.i}">+ Thêm công việc</button></div>`}).join('')}</div><p class="hint">Bấm ô vuông trong một việc để đổi trạng thái nhanh (Cần làm → Đang làm → Xong); bấm vào chữ để sửa chi tiết.</p>`;
   return h;
@@ -333,9 +351,10 @@ V['content']=()=>{
   <div class="row" style="margin-top:10px"><span class="tag n">${all.length} nội dung</span><span class="tag n">${nClip} clip</span><span class="tag n">${nImg} hình</span><span class="tag ok">${cnt('Đã air ✔️')} đã air</span></div></section>`;
   if(cp.proposal||cp.meeting)h+=`<div class="cph"><section class="card"><h2>Đề xuất · định hướng</h2><div class="txt">${esc(cp.proposal||'—')}</div></section><section class="card"><h2>Meeting note</h2><div class="txt">${esc(cp.meeting||'—')}</div></section></div>`;
   h+=`<div class="pills" style="margin-bottom:12px"><button data-act="cpf" data-s="all" class="${S.cpf==='all'?'on':''}">Tất cả ${all.length}</button>${CPS.filter(st=>cnt(st)).map(st=>`<button data-act="cpf" data-s="${esc(st)}" class="${S.cpf===st?'on':''}">${esc(st)} ${cnt(st)}</button>`).join('')}</div>`;
-  const W={type:120,date:110,hook:230,outline:230,script:170,caption:260,product:150,status:150,deadline:100,linkAir:170,note:200,cross:150};
+  const W={hero:70,type:120,date:110,hook:230,outline:230,script:170,caption:260,product:150,status:150,deadline:100,linkAir:170,note:200,cross:150};
   const PH={date:'vd 14/12',deadline:'vd 12/12',hook:'Hook…',script:'link / nội dung'};
   const cell=(r,k)=>{const key=r.id+':'+k;
+    if(k==='hero')return `<label style="display:flex;justify-content:center;padding:10px 0;cursor:pointer"><input type="checkbox" data-cell="${key}" data-cphero="${r.id}" ${r.hero?'checked':''} style="width:18px;height:18px;min-height:0" aria-label="Bài chủ lực"></label>`;
     if(k==='status')return `<select class="cs st${CPC[r.status]??0}" data-cell="${key}" data-cpst="${r.id}" aria-label="Status">${(!r.status?['',...CPS]:CPS.includes(r.status)?CPS:[r.status,...CPS]).map(o=>`<option value="${esc(o)}" ${o===(r.status||'')?'selected':''}>${esc(o||'—')}</option>`).join('')}</select>`;
     if(k==='cross')return `<select class="cs" data-cell="${key}" data-cpx="${r.id}" aria-label="Đăng chéo">${(!r.cross?['',...CROSS]:CROSS.includes(r.cross)?CROSS:[r.cross,...CROSS]).map(o=>`<option value="${esc(o)}" ${o===(r.cross||'')?'selected':''}>${esc(o||'—')}</option>`).join('')}</select>`;
     const v=k==='date'?(r.date?dm(r.date)+'/'+r.date.slice(0,4):r.dateNote||''):k==='deadline'?(r.deadline?dm(r.deadline)+'/'+r.deadline.slice(0,4):''):(r[k]||'');
@@ -356,9 +375,9 @@ V['bai-dang']=()=>{
   let h=bar('Chỉ số bài đăng '+mName(m),`<button class="btn lime" data-act="newTT">+ Nhập bài TikTok</button>`)+`<div class="row" style="justify-content:space-between;margin-bottom:12px">${pills}<span>${status(S.meta[m],'Meta')}</span></div>`;
   h+=`<div class="plats" style="margin-bottom:16px">${['fb','ig','tt'].map(k=>{const x=allPosts(m).filter(p=>p.pl===k),n=f=>x.reduce((s,p)=>s+(+p[f]||0),0),it=n('likes')+n('comments')+n('shares');return `<section class="card plat"><h3><i class="dot" style="background:${PL[k].c}"></i>${PL[k].n}</h3><div class="stat"><span>Bài đăng</span><b>${x.length}</b></div><div class="stat"><span>Lượt xem</span><b>${fmt(n('views'))}</b></div><div class="stat"><span>Tương tác</span><b>${fmt(it)}</b></div><div class="stat"><span>Tỷ lệ tương tác / xem</span><b>${p1(it,n('views'))}%</b></div></section>`}).join('')}</div>`;
   h+=`<section class="card"><div class="scroll"><table><thead><tr><th class="sort" data-act="sort" data-k="date">Ngày${sk==='date'?(sd>0?' ▲':' ▼'):''}</th><th>Kênh</th><th>Nội dung</th><th>Loại</th>${th('views','Lượt xem')}${th('reach','Tiếp cận')}${th('likes','Thích')}${th('comments','Bình luận')}${th('shares','Chia sẻ')}${th('saved','Lưu')}${th('rate','Tương tác/xem')}<th></th></tr></thead><tbody>
-  ${ps.map(p=>{const it=(+p.likes||0)+(+p.comments||0)+(+p.shares||0);return `<tr><td>${dm(p.date)}</td><td><i class="dot" style="background:${PL[p.pl].c}"></i>${PL[p.pl].n}</td><td class="clip" title="${esc(p.text)}">${p.link?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.text||'(không có chữ)')}</a>`:esc(p.text||'')}</td><td class="hint">${esc((p.type||'').replace(/_/g,' ').toLowerCase())}</td><td class="r">${fmt(p.views)}</td><td class="r">${fmt(p.reach)}</td><td class="r">${fmt(p.likes)}</td><td class="r">${fmt(p.comments)}</td><td class="r">${fmt(p.shares)}</td><td class="r">${fmt(p.saved)}</td><td class="r">${p.views?p1(it,p.views)+'%':'–'}</td><td>${p.pl==='tt'?`<button class="btn sm ghost" data-act="editTT" data-id="${p.id}">Sửa</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="12" class="hint">Chưa có bài đăng trong ${mName(m)}.</td></tr>`}
+  ${ps.map(p=>{const it=(+p.likes||0)+(+p.comments||0)+(+p.shares||0);return `<tr><td>${dm(p.date)}</td><td><i class="dot" style="background:${PL[p.pl].c}"></i>${PL[p.pl].n}${p.pl==='tt'&&isHero(p,m)?' <span class="tag ok">chủ lực</span>':''}</td><td class="clip" title="${esc(p.text)}">${p.link?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.text||'(không có chữ)')}</a>`:esc(p.text||'')}</td><td class="hint">${esc((p.type||'').replace(/_/g,' ').toLowerCase())}</td><td class="r">${fmt(p.views)}</td><td class="r">${fmt(p.reach)}</td><td class="r">${fmt(p.likes)}</td><td class="r">${fmt(p.comments)}</td><td class="r">${fmt(p.shares)}</td><td class="r">${fmt(p.saved)}</td><td class="r">${p.views?p1(it,p.views)+'%':'–'}</td><td>${p.pl==='tt'?`<button class="btn sm ghost" data-act="editTT" data-id="${p.id}">Sửa</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="12" class="hint">Chưa có bài đăng trong ${mName(m)}.</td></tr>`}
   </tbody>${ps.length?`<tfoot><tr><th colspan="4">Tổng ${ps.length} bài</th><th class="r">${fmt(sum('views'))}</th><th class="r">${fmt(sum('reach'))}</th><th class="r">${fmt(sum('likes'))}</th><th class="r">${fmt(sum('comments'))}</th><th class="r">${fmt(sum('shares'))}</th><th class="r">${fmt(sum('saved'))}</th><th class="r">${p1(sum('likes')+sum('comments')+sum('shares'),sum('views'))}%</th><th></th></tr></tfoot>`:''}</table></div>
-  <p class="hint">Facebook & Instagram lấy tự động từ Meta (cập nhật 15 phút/lần). Facebook không còn cho xem "tiếp cận" từng bài. TikTok chưa có API nên nhập tay.</p></section>`;
+  <p class="hint">Facebook & Instagram lấy tự động từ Meta (cập nhật 15 phút/lần). TikTok lấy từ TikTok Studio lúc 8:00 mỗi sáng${S.ttsync?' (lần gần nhất: '+esc(S.ttsync.label||'')+')':''}. Facebook không còn cho xem "tiếp cận" từng bài.</p></section>`;
   return h;
 };
 
@@ -384,9 +403,12 @@ function _render(app){
 const dlg=html=>{document.getElementById('dlg').innerHTML=html?`<div class="ov" data-act="close"><div class="dlg" role="dialog" aria-modal="true">${html}</div></div>`:''};
 function goalDlg(){
   const m=S.M,g=S.months[m]||{},t=g.targets||{},ws=g.weeks||[{},{},{},{}],W=WEEKS(m);
-  dlg(`<h3>Mục tiêu ${mName(m)}</h3><form id="goalF" class="form"><label class="wide">Mục tiêu chính của tháng<input id="gG" value="${esc(g.goal||'')}" placeholder="VD: Tăng lượt nhắn tin từ Instagram cho mùa Noel"></label><label class="wide">Ghi chú / vì sao<textarea id="gW">${esc(g.why||'')}</textarea></label>
-  <div class="wide scroll"><table class="gt"><thead><tr><th>Chỉ số</th><th class="r">Cả tháng</th>${W.map(w=>`<th class="r">${w.label}</th>`).join('')}</tr></thead><tbody>${KPI.map(([k,l])=>`<tr><td>${l}</td><td><input type="number" min="0" data-k="${k}" data-w="m" value="${t[k]??''}"></td>${W.map(w=>`<td><input type="number" min="0" data-k="${k}" data-w="${w.i}" value="${(ws[w.i]||{})[k]??''}" placeholder="${t[k]?Math.round(t[k]/4):''}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <p class="hint wide" style="margin:0">Ô tuần để trống sẽ tự lấy mục tiêu tháng chia 4.</p><div class="row wide"><button class="btn lime">Lưu mục tiêu</button><button type="button" class="btn ghost" data-act="close">Huỷ</button></div></form>`);
+  const row=([k,l,,kind])=>kind==='hero'?`<tr><td>${l}</td><td colspan="${W.length+1}"><div class="row" style="flex-wrap:nowrap">≥<input type="number" min="0" data-k="tt_hero_v" data-w="m" value="${t.tt_hero_v??''}" placeholder="40000" style="width:110px"> view &amp; ≥<input type="number" min="0" data-k="tt_hero_ss" data-w="m" value="${t.tt_hero_ss??''}" placeholder="300" style="width:90px"> lưu+chia sẻ</div></td></tr>`:
+    `<tr><td>${l}${kind==='avg'?' <span class="hint">(TB)</span>':''}</td><td><input type="number" min="0" data-k="${k}" data-w="m" value="${t[k]??''}"></td>${W.map(w=>`<td><input type="number" min="0" data-k="${k}" data-w="${w.i}" value="${(ws[w.i]||{})[k]??''}" placeholder="${t[k]?(kind==='avg'?t[k]:Math.round(t[k]/4)):''}"></td>`).join('')}</tr>`;
+  dlg(`<h3>Mục tiêu ${mName(m)}</h3><form id="goalF" class="form"><label class="wide">Mục tiêu chính của tháng<input id="gG" value="${esc(g.goal||'')}" placeholder="VD: Sản xuất nội dung chuyển đổi tăng tốc dịp lễ/Tết"></label><label class="wide">Ghi chú / vì sao<textarea id="gW">${esc(g.why||'')}</textarea></label>
+  <div class="wide row"><button type="button" class="btn sm ghost" data-act="sugGoal">Điền mục tiêu đề xuất</button><span class="hint">TikTok theo mục tiêu Trân đặt; Meta và tin nhắn dựa trên kết quả tháng 10–11.</span></div>
+  <div class="wide scroll"><table class="gt"><thead><tr><th>Chỉ số</th><th class="r">Cả tháng</th>${W.map(w=>`<th class="r">${w.label}</th>`).join('')}</tr></thead><tbody>${Object.entries(KG).map(([gk,gl])=>`<tr><td colspan="${W.length+2}" style="font-weight:700;color:var(--sage)">${gl}</td></tr>`+KPI.filter(x=>x[4]===gk).map(row).join('')).join('')}</tbody></table></div>
+  <p class="hint wide" style="margin:0">Ô tuần để trống: chỉ số đếm (bài, follow, tin nhắn) tự chia 4; chỉ số trung bình giữ nguyên như tháng.</p><div class="row wide"><button class="btn lime">Lưu mục tiêu</button><button type="button" class="btn ghost" data-act="close">Huỷ</button></div></form>`);
 }
 function taskDlg(x,w){
   const isNew=!x;x=x||{title:'',who:'',whoId:'',due:WEEKS(S.M)[w].from+'T17:00',status:'todo',kpi:'',note:'',week:w};const ro=!isNew&&!canEditTask(x);
@@ -457,6 +479,7 @@ document.addEventListener('click',async e=>{
   if(a==='logout'){signOut(auth)}
   if(a==='reset'){const em=document.getElementById('lE').value.trim();if(!em){alert('Nhập email trước.');return}try{await sendPasswordResetEmail(auth,em);alert('Đã gửi email đặt lại mật khẩu.')}catch(x){alert(x.message)}}
   if(a==='editGoal')goalDlg();
+  if(a==='sugGoal'){document.querySelectorAll('#goalF input[data-w="m"]').forEach(i=>{if(KSUG[i.dataset.k]!=null)i.value=KSUG[i.dataset.k]})}
   if(a==='newTask')taskDlg(null,+el.dataset.w);
   if(a==='task'){const x=(S.tasks[S.M]||[]).find(t=>t.id===el.dataset.id);if(!x)return;
     if(e.target.classList.contains('ck')&&canEditTask(x)){const nx={todo:'doing',doing:'done',done:'todo'}[x.status]||'doing';safe(()=>updateDoc(doc(db,'social_tasks',x.id),{status:nx,doneAt:nx==='done'?nowLocal():null}))}
@@ -491,7 +514,8 @@ document.addEventListener('submit',async e=>{
     await safe(()=>id?updateDoc(doc(db,'social_tiktok',id),data):addDoc(collection(db,'social_tiktok'),{...data,createdBy:S.user.uid,createdAt:serverTimestamp()}));dlg('')}
 });
 document.addEventListener('change',async e=>{
-  const t=e.target;if(t.dataset&&t.dataset.cpx){await safe(()=>updateDoc(doc(db,'social_content',t.dataset.cpx),{cross:t.value,updatedAt:serverTimestamp()}))}
+  const t=e.target;if(t.dataset&&t.dataset.cphero){await safe(()=>updateDoc(doc(db,'social_content',t.dataset.cphero),{hero:t.checked,updatedAt:serverTimestamp()}))}
+  if(t.dataset&&t.dataset.cpx){await safe(()=>updateDoc(doc(db,'social_content',t.dataset.cpx),{cross:t.value,updatedAt:serverTimestamp()}))}
   if(t.dataset&&t.dataset.cpst){await safe(()=>updateDoc(doc(db,'social_content',t.dataset.cpst),{status:t.value,updatedAt:serverTimestamp()}))}
   if(t.id==='cpImport'&&t.files[0]){try{await importCP(t.files[0])}catch(x){alert('Không đọc được file: '+x.message)}t.value=''}
 });
@@ -525,6 +549,16 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape')dlg('')});
 window.addEventListener('hashchange',()=>{S.tab=location.hash.slice(1)||'ket-qua';render()});
 
+/* ── TikTok: nhận số liệu từ TikTok Studio (chạy 8:00 mỗi sáng) ── */
+window.xyTikTokSync=async function(p){
+  if(!S.user)throw new Error('Chưa đăng nhập web Social');
+  const items=(p.items||[]).filter(x=>x.id&&x.date&&x.date>=MIN_M+'-01');let n=0;
+  for(const x of items){await setDoc(doc(db,'social_tiktok','tt_'+x.id),{vid:String(x.id),date:x.date,month:x.date.slice(0,7),title:String(x.desc||'').slice(0,200),link:'https://www.tiktok.com/@xanhyen.staycation/video/'+x.id,
+    views:+x.views||0,likes:+x.likes||0,comments:+x.comments||0,shares:+x.shares||0,saved:+x.saves||0,source:'auto',syncedAt:serverTimestamp()},{merge:true});n++}
+  if(p.followers!=null)await setDoc(doc(db,'social_daily',p.date||TODAY),{date:p.date||TODAY,tt:+p.followers},{merge:true});
+  const at=vnNow().toISOString();await setDoc(doc(db,'social_meta','tiktok'),{at,label:at.slice(11,16)+' '+dm(at),followers:p.followers??null,count:n,by:S.user.email},{merge:true});
+  return {ok:true,videos:n,followers:p.followers};
+};
 /* ── auth ── */
 onAuthStateChanged(auth,async u=>{
   unsubs.forEach(x=>x());unsubs=[];S.err='';
