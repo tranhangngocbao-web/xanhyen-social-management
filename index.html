@@ -7,12 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE work tool, same family as the Xanh Yên PMS
-   IDEA the PMS's sibling: same moss menu bar, underline tabs, lime action buttons, permission cards
-   PICTURE KPI funnel on Kết quả; purpose → goals → tasks tree on Kế hoạch; post calendar on Nội dung
-   COLOUR PMS palette: neutral #F8F8F5 ground, moss #F0F3E1 menu, sage #5F7119, lime #B0CB16 accent, orange #EE6427 for late
-   TYPE Plus Jakarta Sans (PMS font)
-   LAYOUT top tab menu + month navigator; content up to 1240px; tabs scroll and panels stack on phone */
+/* Same family as the Xanh Yên PMS: moss menu, underline tabs, lime actions, Plus Jakarta Sans */
 :root{color-scheme:light;--bg:#F8F8F5;--ink:#202613;--mut:#6B6F5F;--card:#fff;--line:#E6E8E0;--menu:#F0F3E1;--menul:#BBC880;--lime:#B0CB16;--limeh:#9EB712;--sage:#5F7119;--soft:#DDE6BE;--s50:#F7F9EF;--track:#EEF0E9;--warn:#EE6427;--warns:#FCEBDD;--red:#B42318}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -25,443 +20,371 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tabs a{display:flex;align-items:center;padding:0 12px;border-top:3px solid transparent;border-bottom:3px solid transparent;color:var(--mut);text-decoration:none;font-weight:500;white-space:nowrap;font-size:14px}
 .tabs a:hover{color:var(--ink)}
 .tabs a.on{border-bottom-color:var(--ink);color:var(--ink);font-weight:700}
-.tabs .sep{width:1px;background:var(--menul);margin:20px 8px;flex:none}
-.who{display:flex;align-items:center;gap:8px}
-.av{width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid var(--menul);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
-.who select{min-height:36px;padding:4px 8px;font-size:13px;background:#fff;border-color:var(--menul)}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}
+.av{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--soft);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.who small{display:block;color:var(--mut);font-size:11px}
+main{padding:22px max(2vw,16px) 56px;max-width:1240px;margin:0 auto}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
-.bar h1{font-size:clamp(23px,2.6vw,30px);line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.bar h1{font-size:clamp(22px,2.4vw,28px);line-height:1.2;letter-spacing:-.02em;margin:0}
 .mnav{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px}
 .mnav button{border:0;background:transparent;border-radius:8px;min-width:34px;min-height:34px;cursor:pointer;color:var(--mut);font-size:16px}
 .mnav button:hover:not(:disabled){background:var(--track);color:var(--ink)}
 .mnav button:disabled{opacity:.3;cursor:default}
 .mnav b{font-size:13px;padding:0 8px;white-space:nowrap}
-main{padding:22px max(2vw,16px) 56px;max-width:1240px;margin:0 auto}
-select,input,textarea{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px;min-height:44px}
-textarea{width:100%;min-height:84px;resize:vertical}
+select,input,textarea{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px;min-height:44px;width:100%}
+textarea{min-height:76px;resize:vertical}
 input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .purpose{background:var(--menu);border:1px solid var(--menul);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:14px}
-.purpose b{font-size:15px}
-.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .card h2{font-size:16px;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .card h2 small{font-weight:400;color:var(--mut);font-size:13px}
+.sec{font-size:13px;font-weight:700;color:var(--sage);text-transform:uppercase;letter-spacing:.06em;margin:26px 0 10px}
 .btn{border:0;background:var(--ink);color:#fff;border-radius:10px;padding:9px 16px;min-height:42px;cursor:pointer;font-weight:700;font-size:13px;white-space:nowrap}
 .btn.lime{background:var(--lime);color:var(--ink)}
 .btn.lime:hover{background:var(--limeh)}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .btn.sm{min-height:34px;padding:5px 11px;font-size:12px}
+.btn.danger{background:#fff;color:var(--red);border:1px solid #f3c7c2}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 .pills{display:flex;gap:6px;flex-wrap:wrap}
-.pills button{height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--menul);background:#fff;cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap}
+.pills button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--menul);background:#fff;cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap}
 .pills button.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
-.frow{display:grid;grid-template-columns:140px minmax(0,1fr) 116px;gap:14px;align-items:center;padding:6px 0}
-.fl b{display:block;font-size:15px}
-.fl span,.fv small{font-size:12px;color:var(--mut)}
-.trk{height:28px;background:var(--track);border-radius:8px;overflow:hidden;position:relative}
-.trk i{position:absolute;inset:0 auto 0 0;background:var(--sage);border-radius:8px}
+.krow{display:grid;grid-template-columns:200px minmax(0,1fr) 150px;gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.krow:last-child{border:0}
+.krow b{font-size:14px}
+.krow .src{display:block;font-size:11px;color:var(--mut)}
+.trk{height:22px;background:var(--track);border-radius:7px;overflow:hidden;position:relative}
+.trk i{position:absolute;inset:0 auto 0 0;background:var(--sage);border-radius:7px}
 .trk.hit i{background:var(--lime)}
-.trk.thin{height:8px;border-radius:4px}
-.fv{text-align:right;font-variant-numeric:tabular-nums;font-size:21px;font-weight:800;line-height:1.1}
-.fv small{display:block;font-weight:600}
-.conv{font-size:12px;color:var(--sage);padding-left:154px;font-weight:600}
-.stat{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.stat:last-child{border:0}
-.stat b{font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trk.thin{height:7px;border-radius:4px}
+.trk .mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--warn)}
+.kv{text-align:right;font-variant-numeric:tabular-nums;font-size:19px;font-weight:800;line-height:1.1}
+.kv small{display:block;font-weight:600;font-size:12px;color:var(--mut)}
 .tag{font-size:11px;border-radius:999px;padding:2px 9px;font-weight:700;white-space:nowrap;display:inline-block}
 .tag.late{background:var(--warns);color:#a43c0c}
 .tag.ok{background:var(--soft);color:#3C4A1C}
 .tag.n{background:var(--track);color:var(--mut)}
 .hint{font-size:13px;color:var(--mut)}
-.lock{background:var(--warns);color:#8a330b;border-radius:12px;padding:12px 16px;font-weight:600;margin-bottom:14px;font-size:14px}
+.err{background:var(--warns);color:#8a330b;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:12px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;flex:none}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);margin:4px 0 10px}
-.chart{display:flex;align-items:flex-end;gap:3px;height:180px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:170px}
 .col{flex:1;display:flex;flex-direction:column-reverse;height:100%}
 .col i{display:block}
 .col i:last-child{border-radius:3px 3px 0 0}
 .xl{display:flex;gap:3px;font-size:11px;color:var(--mut);margin-top:4px}
 .xl span{flex:1;text-align:center;white-space:nowrap;overflow:hidden}
+.plats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.plat h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.stat:last-child{border:0}
+.stat b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat em{font-style:normal;font-size:12px;font-weight:700;margin-left:4px}
+.up{color:var(--sage)}.down{color:var(--red)}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 th{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
+th.sort{cursor:pointer}
+th.sort:hover{color:var(--ink)}
 .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
-.tree{display:grid;grid-template-columns:250px minmax(0,1fr);gap:0 30px;align-items:start}
-.node{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
-.root{background:var(--ink);color:#fff;border:0;position:sticky;top:84px}
-.root small{color:var(--soft);font-weight:600;font-size:12px}
-.root p{margin:6px 0 0;font-size:13px;color:#d9ddcf}
-.root::after{content:"";position:absolute;right:-30px;top:30px;width:30px;border-top:2px solid var(--menul)}
-.branches{position:relative;padding-left:16px}
-.br{position:relative;display:grid;grid-template-columns:220px minmax(0,1fr);gap:0 26px;padding-bottom:16px;align-items:start}
-.br::before{content:"";position:absolute;left:-16px;top:0;height:31px;width:16px;border-left:2px solid var(--menul);border-bottom:2px solid var(--menul)}
-.br::after{content:"";position:absolute;left:-16px;top:31px;bottom:0;border-left:2px solid var(--menul)}
-.br:first-child::before{border-left:0}
-.br:last-child::after{display:none}
-.obj{background:var(--s50);border-color:var(--menul)}
-.obj b{display:block}
-.obj .nums{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:4px 0 6px;font-variant-numeric:tabular-nums}
-.obj::after{content:"";position:absolute;right:-26px;top:30px;width:26px;border-top:2px solid var(--menul)}
-.leaves{display:grid;gap:6px;border-left:2px solid var(--menul);padding-left:14px;min-height:44px;align-content:start}
-.leaf{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;width:100%}
-.leaf:hover{border-color:var(--menul)}
-.leaf .t{font-weight:600;font-size:13px}
-.leaf .m{font-size:12px;color:var(--mut)}
-.ck{width:18px;height:18px;border-radius:6px;border:2px solid var(--menul)}
+.clip{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.weeks{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.wk{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.wk.now{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}
+.wk h3{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.wk h3 small{font-size:12px;color:var(--mut);font-weight:500}
+.wt{background:var(--s50);border:1px solid var(--menul);border-radius:10px;padding:8px 10px;font-size:12px;display:grid;gap:3px}
+.wt div{display:flex;justify-content:space-between;gap:8px}
+.wt b{font-variant-numeric:tabular-nums}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;width:100%}
+.task:hover{border-color:var(--menul)}
+.task .t{font-weight:600;font-size:13px;line-height:1.35}
+.task .m{font-size:12px;color:var(--mut)}
+.task.done .t{text-decoration:line-through;color:var(--mut)}
+.ck{width:18px;height:18px;border-radius:6px;border:2px solid var(--menul);margin-top:1px}
 .ck.doing{background:linear-gradient(90deg,var(--lime) 50%,transparent 50%)}
 .ck.done{background:var(--lime);border-color:var(--lime)}
 .addl{border:1px dashed var(--menul);background:transparent;border-radius:10px;padding:8px 10px;font-size:12px;color:var(--sage);cursor:pointer;text-align:left;font-weight:600;min-height:38px}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.cal .h{background:var(--s50);font-size:12px;color:var(--mut);padding:8px;text-align:center;border-bottom:1px solid var(--line);font-weight:600}
-.day{min-height:100px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:4px}
-.day:nth-child(7n){border-right:0}
-.day.out{background:var(--bg)}
-.day.today{box-shadow:inset 0 0 0 2px var(--lime)}
-.day .n{font-size:12px;color:var(--mut);font-weight:600}
-.chip{border:0;text-align:left;border-radius:7px;padding:4px 6px;font-size:12px;line-height:1.3;cursor:pointer;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.chip.s-y,.chip.s-lam{background:#fff!important;border:1.5px dashed var(--pc);color:var(--ink)!important}
-.chip.s-duyet{background:#fff!important;border:1.5px solid var(--pc);color:var(--ink)!important}
-.chip.s-lich{opacity:.7}
-.chip.late{outline:2px solid var(--warn);outline-offset:-1px}
-.split{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
-.mix{display:grid;grid-template-columns:120px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:13px;margin:8px 0}
-.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
-.ch h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center}
-.ch .stat{padding:6px 0}
-.ch .stat b{font-size:17px}
-.set{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
-.snav{background:var(--menu);border:1px solid var(--menul);border-radius:16px;padding:8px;display:grid;gap:2px}
-.snav button{height:44px;border:0;border-radius:10px;background:transparent;text-align:left;padding:0 14px;cursor:pointer;font-size:13px;font-weight:500}
-.snav button.on{background:#fff;font-weight:700;box-shadow:0 0 0 1px var(--menul)}
-.user{border-bottom:1px solid var(--line);padding:16px 0}
-.user:last-of-type{border:0}
-.uh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.uh .av{background:var(--ink);color:var(--soft);border:0}
-.role{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--track);color:#464A3C}
-.role.admin{background:var(--ink);color:var(--soft)}
-.prow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;margin-top:8px}
-.seg{display:flex;flex-wrap:wrap;gap:4px}
-.seg button{min-height:34px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12px;cursor:pointer;font-weight:500}
-.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
-.seg button:disabled{cursor:not-allowed}
-.seg button:disabled:not(.on){opacity:.5}
-.conn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
-.conn:last-child{border:0}
+.gt td input{min-height:36px;padding:5px 8px;font-size:14px;text-align:right;width:100%;min-width:70px}
+.empty{background:#fff;border:2px dashed var(--menul);border-radius:18px;padding:48px 24px;text-align:center}
+.empty b{font-size:18px;display:block;margin-bottom:6px}
 .ov{position:fixed;inset:0;background:rgba(21,26,12,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
-.dlg{background:#fff;border-radius:18px;padding:20px;width:min(560px,100%);max-height:92vh;overflow:auto}
+.dlg{background:#fff;border-radius:18px;padding:20px;width:min(620px,100%);max-height:92vh;overflow:auto}
 .dlg h3{margin:0 0 12px;font-size:18px}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .form label{display:grid;gap:4px;font-size:12px;color:var(--mut);font-weight:600}
 .form .wide{grid-column:1/-1}
-.form label span{font-weight:400}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.auto{background:var(--s50);border:1px solid var(--menul);border-radius:10px;padding:10px 12px;font-size:13px}
-.sample{font-size:12px;color:var(--mut);margin-top:18px}
-@media(max-width:960px){.grid,.split{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:820px){.tree{grid-template-columns:minmax(0,1fr)}.root{position:static;margin-bottom:14px}.root::after{display:none}.br{grid-template-columns:minmax(0,1fr);gap:8px}.obj::after{display:none}.leaves{margin-left:14px}.set{grid-template-columns:minmax(0,1fr)}.snav{display:flex;overflow-x:auto;background:transparent;border:0;padding:0;gap:6px}.snav button{white-space:nowrap;border:1px solid var(--menul);border-radius:999px;height:38px;background:#fff}.snav button.on{background:var(--ink);color:#fff}}
-@media(max-width:640px){.menu{gap:10px}.logo b{display:none}.frow{grid-template-columns:minmax(0,1fr) auto}.frow .trk{grid-column:1/-1;grid-row:2;height:18px}.conv{padding:0}.day{min-height:64px;padding:3px}.chip{font-size:0;padding:0;height:8px;border-radius:4px}.xl span:nth-child(even){visibility:hidden}.prow{grid-template-columns:minmax(0,1fr)}.mix{grid-template-columns:96px minmax(0,1fr) 24px}}
-@media(prefers-reduced-motion:no-preference){.trk i{transition:width .6s ease}}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--menu)}
+.login form{background:#fff;border:1px solid var(--menul);border-radius:20px;padding:28px;width:min(400px,100%);display:grid;gap:12px}
+.login h1{margin:0;font-size:22px}
+.load{padding:60px;text-align:center;color:var(--mut)}
+@media(max-width:960px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.menu{gap:10px}.logo b,.who span.nm{display:none}.krow{grid-template-columns:minmax(0,1fr) auto}.krow .trk{grid-column:1/-1;grid-row:2;height:14px}.xl span:nth-child(even){visibility:hidden}}
 </style>
 </head>
 <body>
-<header class="menu">
-  <div class="logo"><span>XY</span><b>Xanh Yên Social</b></div>
-  <nav class="tabs" id="tabs" aria-label="Phân hệ chính"></nav>
-  <button class="btn sm ghost" id="authBtn" data-act="auth" style="border-color:var(--menul)">Đăng nhập PMS</button><label class="who"><span class="av" id="av"></span><select id="userSel" aria-label="Đăng nhập thử với"></select></label>
-</header>
-<main id="main"></main>
+<div id="app"><div class="load">Đang tải…</div></div>
 <div id="dlg"></div>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-const app=initializeApp({apiKey:'AIzaSyAH2rG8z2feG9fI8h2YyjwRU4h4BN6Nzz0',authDomain:'xanhyen-pms-2026.firebaseapp.com',projectId:'xanhyen-pms-2026',appId:'1:290523688111:web:32e4e81d2f7c8473d4b85a'});
-const auth=getAuth(app);
-window.xyAuth={signIn:(e,p)=>signInWithEmailAndPassword(auth,e,p),signOut:()=>signOut(auth),token:()=>auth.currentUser?auth.currentUser.getIdToken():Promise.resolve('')};
-onAuthStateChanged(auth,u=>window.dispatchEvent(new CustomEvent('xy-auth',{detail:u?{email:u.email||''}:null})));
-</script>
-<script>
-{
-const TODAY='2026-11-30',CUR='2026-11',NEXT='2026-12',K='xy-social-demo-v2';
-const PL={fb:{n:'Facebook',c:'#1877F2'},ig:{n:'Instagram',c:'#E1306C'},tt:{n:'TikTok',c:'#202613'},zl:{n:'Zalo',c:'#2BB3E6'}};
-const ST={y:'Ý tưởng',lam:'Đang làm',duyet:'Chờ duyệt',lich:'Đã lên lịch',dang:'Đã đăng'};
-const PIL={phong:'Phòng & không gian',uudai:'Ưu đãi',review:'Review & khách',trend:'Trend & giải trí'};
-const OBJ=[['views','Lượt xem'],['inter','Tương tác'],['msgs','Tin nhắn'],['book','Booking từ social'],['posts','Bài đã đăng']];
-const TABS=[['ket-qua','Kết quả'],['ke-hoach','Kế hoạch tháng'],['noi-dung','Nội dung'],['chi-so','Chỉ số tháng'],['cai-dat','Cài đặt']];
-const OPT={'ket-qua':[0,1,3],'ke-hoach':[0,1,2,3],'noi-dung':[0,1,2,3],'chi-so':[0,1],'cai-dat':[0,1,3]};
-const LVL=(t,l)=>l===0?'Ẩn':l===1?'Xem':l===2?'Sửa phần của mình':t==='ket-qua'?'Chốt tháng':t==='cai-dat'?'Phân quyền':'Sửa tất cả';
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,collection,query,where,limit,getDocs,onSnapshot,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const fb=initializeApp({apiKey:'AIzaSyAH2rG8z2feG9fI8h2YyjwRU4h4BN6Nzz0',authDomain:'xanhyen-pms-2026.firebaseapp.com',projectId:'xanhyen-pms-2026',appId:'1:290523688111:web:32e4e81d2f7c8473d4b85a'});
+const auth=getAuth(fb),db=getFirestore(fb);
+const ADMIN_EMAILS=['tranhangngocbao@gmail.com'];
+const PANCAKE_API='https://pms-xanhyenv2.vercel.app/api/pancake-stats';
+
+/* ── helpers ── */
+const vnNow=()=>new Date(Date.now()+7*3600e3);
+const TODAY=vnNow().toISOString().slice(0,10),CUR=TODAY.slice(0,7);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>Number(n||0).toLocaleString('vi-VN');
+const fmt=n=>n==null||n===''?'–':Number(n).toLocaleString('vi-VN');
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 const p1=(a,b)=>b?(a/b*100).toFixed(1).replace('.',','):'0';
-const dm=d=>+d.slice(8)+'/'+ +d.slice(5,7);
-const mName=m=>'tháng '+ +m.split('-')[1];
+const dm=d=>+d.slice(8,10)+'/'+ +d.slice(5,7);
+const addM=(m,n)=>{const d=new Date(+m.slice(0,4),+m.slice(5,7)-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const lastDay=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
+const mEnd=m=>m+'-'+String(lastDay(m)).padStart(2,'0');
+const addD=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const mName=m=>'tháng '+ +m.slice(5,7);
+const WEEKS=m=>[[1,7],[8,14],[15,21],[22,lastDay(m)]].map(([a,b],i)=>({i,from:m+'-'+String(a).padStart(2,'0'),to:m+'-'+String(b).padStart(2,'0'),label:'Tuần '+(i+1),range:a+'–'+b+'/'+ +m.slice(5,7)}));
+const weekOf=d=>{const n=+d.slice(8,10);return n<=7?0:n<=14?1:n<=21?2:3};
+const PL={fb:{n:'Facebook',c:'#1877F2'},ig:{n:'Instagram',c:'#E1306C'},tt:{n:'TikTok',c:'#202613'},zl:{n:'Zalo',c:'#2BB3E6'}};
+const CH=['fb','ig','tt','zl'];
+const KPI=[
+  ['posts_fb','Bài đăng Facebook','Meta'],
+  ['posts_ig','Bài đăng Instagram','Meta'],
+  ['posts_tt','Bài đăng TikTok','nhập tay'],
+  ['views','Lượt xem bài đăng','Meta + TikTok nhập tay'],
+  ['inter','Tương tác bài đăng','thích + bình luận + chia sẻ'],
+  ['msgs','Lượt nhắn tin','Pancake · 4 kênh'],
+  ['newcus','Khách mới nhắn tin','Pancake · 4 kênh'],
+  ['follow','Người theo dõi mới','FB + IG · từ ảnh chụp hằng ngày'],
+];
+const TST={todo:'Cần làm',doing:'Đang làm',done:'Xong'};
 
-function seed(){
-  let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;const msgs=[];
-  for(let d=1;d<=29;d++){const ds='2026-11-'+String(d).padStart(2,'0');const wd=new Date(ds+'T00:00').getDay();const b=(wd===5||wd===6)?1.35:1;
-    msgs.push({d:ds,fb:Math.round((8+r()*9)*b),ig:Math.round((6+r()*8)*b),tt:Math.round((4+r()*8+d/5)*b),zl:Math.round((3+r()*5)*b)});}
-  let n=0;const P=(date,pl,pil,title,owner,status,views,inter,link)=>({id:'p'+(++n),date,pl,pil,title,owner,status,views:views??null,inter:inter??null,link:link||''});
-  const T=(id,title,goal,who,due,st,doneAt)=>({id,title,goal,who,due,st,doneAt,m:CUR});
-  return {user:'tran',
-    members:[{id:'tran',name:'Trân',job:'Quản lý marketing',admin:true},{id:'linh',name:'Linh',job:'Content Facebook'},{id:'ha',name:'Hà',job:'Thiết kế & Instagram'},{id:'khoa',name:'Khoa',job:'Video TikTok'},{id:'mai',name:'Mai',job:'Cộng tác viên'}],
-    perm:{tran:{'ket-qua':3,'ke-hoach':3,'noi-dung':3,'chi-so':1,'cai-dat':3},linh:{'ket-qua':1,'ke-hoach':2,'noi-dung':2,'chi-so':1,'cai-dat':0},ha:{'ket-qua':1,'ke-hoach':2,'noi-dung':2,'chi-so':1,'cai-dat':0},khoa:{'ket-qua':1,'ke-hoach':2,'noi-dung':2,'chi-so':1,'cai-dat':0},mai:{'ket-qua':0,'ke-hoach':1,'noi-dung':1,'chi-so':0,'cai-dat':0}},
-    plans:{[CUR]:{goal:'Tăng booking từ mạng xã hội cho mùa cuối năm',why:'Tháng 11–12 là mùa cặp đôi đặt phòng nhiều nhất trong năm, và khách mới chủ yếu đến từ mạng xã hội.',t:{views:140000,inter:9000,msgs:1000,book:170,posts:20}},[NEXT]:{goal:'',why:'',t:{views:0,inter:0,msgs:0,book:0,posts:0}}},
-    closed:{},review:{[CUR]:{good:'',bad:'',next:''}},
-    posts:[P('2026-11-02','ig','phong','Phòng Chill max view lúc hoàng hôn','ha','dang',6200,410,'https://instagram.com/p/demo1'),P('2026-11-03','tt','trend','POV: check-in Xanh Yên 3/2','khoa','dang',18400,1320,'https://tiktok.com/@xanhyen/video/1'),P('2026-11-05','fb','uudai','Ưu đãi ca qua đêm giữa tuần','linh','dang',3100,140,'https://facebook.com/xanhyen/posts/1'),P('2026-11-07','ig','phong','Góc ban công NĐC','ha','dang',5400,380,'https://instagram.com/p/demo2'),P('2026-11-08','tt','trend','Một đêm "trốn" Sài Gòn','khoa','dang',24100,1980,'https://tiktok.com/@xanhyen/video/2'),P('2026-11-10','fb','review','Review khách: kỷ niệm 1 năm','linh','dang',2700,160,'https://facebook.com/xanhyen/posts/2'),P('2026-11-12','ig','phong','Carousel: 5 phòng hợp hẹn hò','ha','dang',7900,610,'https://instagram.com/p/demo3'),P('2026-11-14','tt','trend','Đồ ăn đêm quanh Q.3','khoa','dang',9800,540,'https://tiktok.com/@xanhyen/video/3'),P('2026-11-16','fb','uudai','Lịch phòng trống cuối tuần','linh','dang',3600,120,'https://facebook.com/xanhyen/posts/3'),P('2026-11-18','ig','phong','Reels: mở cửa phòng Ấm cúng','ha','dang',8800,720,'https://instagram.com/p/demo4'),P('2026-11-19','tt','trend','Trend: cặp đôi chọn phòng','khoa','dang',15600,1100,'https://tiktok.com/@xanhyen/video/4'),P('2026-11-21','fb','review','Minigame 20/11','linh','dang',4400,520,'https://facebook.com/xanhyen/posts/4'),P('2026-11-23','ig','review','Story hỏi đáp phòng','ha','dang',3900,210,'https://instagram.com/p/demo5'),P('2026-11-24','tt','phong','Một ngày ở TVĐ','khoa','dang',null,null,'https://tiktok.com/@xanhyen/video/5'),P('2026-11-26','fb','uudai','Voucher tháng 12','linh','dang',2900,150,'https://facebook.com/xanhyen/posts/5'),P('2026-11-27','ig','phong','Mood board Noel','ha','duyet'),P('2026-11-28','tt','trend','Teaser Noel','khoa','lam'),P('2026-11-30','fb','uudai','Chốt lịch Noel sớm','linh','lich'),P('2026-12-02','ig','phong','Phòng trang trí Noel','ha','y'),P('2026-12-05','tt','trend','Đếm ngược Noel','khoa','y'),P('2026-12-08','fb','uudai','Combo đêm Noel','linh','y')],
-    tasks:[T('t1','Chụp bộ ảnh phòng Noel 3 chi nhánh','posts','ha','2026-11-25','done','2026-11-24'),T('t2','Kịch bản 4 video TikTok tháng 12','views','khoa','2026-11-28','doing'),T('t3','Lên lịch đăng tuần đầu tháng 12','posts','linh','2026-12-01','doing'),T('t4','Báo cáo inbox theo kênh tuần 3','msgs','linh','2026-11-22','done','2026-11-23'),T('t5','Brief KOL nhỏ cho mùa Noel','views','tran','2026-11-27','todo'),T('t6','Cập nhật highlight Instagram','inter','ha','2026-11-15','done','2026-11-14'),T('t7','Dựng 3 video phòng mới CN3','views','khoa','2026-11-20','done','2026-11-19'),T('t8','Kịch bản minigame Noel','inter','linh','2026-12-05','todo'),T('t9','Gắn "Nguồn khách" cho mọi booking trong PMS','book','tran','2026-11-10','done','2026-11-09'),T('t10','Mẫu trả lời nhanh cho inbox từ TikTok','msgs','linh','2026-11-29','doing'),T('t11','Đặt link đặt phòng trong bio cả 3 kênh','book','ha','2026-11-12','done','2026-11-12')],
-    msgs,msgHist:{'2026-09':{fb:290,ig:210,tt:150,zl:120},'2026-10':{fb:310,ig:250,tt:230,zl:130}},
-    book:{'2026-10':{fb:35,ig:36,tt:34,zl:18},[CUR]:{fb:38,ig:44,tt:51,zl:19}}};
-}
-let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
-if(!S||!S.perm)S=seed();
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-let M=CUR,sub='lich',per='day',sec='quyen',pend={};
-const mem=id=>S.members.find(m=>m.id===id)||{name:id};
-const lv=t=>(S.perm[S.user]||{})[t]||0;
-const locked=m=>m===NEXT&&!S.closed[CUR];
-const canPlan=()=>lv('ke-hoach')===3&&!locked(M);
-const canTask=t=>!locked(t.m)&&(lv('ke-hoach')===3||(lv('ke-hoach')===2&&t.who===S.user));
-const canAddTask=()=>!locked(M)&&lv('ke-hoach')>=2;
-const canPost=p=>lv('noi-dung')===3||(lv('noi-dung')===2&&(!p||p.owner===S.user));
-const API='https://pms-xanhyenv2.vercel.app/api/pancake-stats',CH=['fb','ig','tt','zl'];
-let AUTH=null,REAL={st:'off',days:[],err:'',at:''},MET='inbox';
-const live=()=>REAL.st==='ok';
-let META={st:'off',data:null,err:'',at:'',m:''};
+/* ── state ── */
+const S={user:null,me:null,admin:false,tab:(location.hash.slice(1)||'ket-qua'),M:CUR,wk:'all',plat:'all',sort:['date',-1],
+  months:{},tasks:{},tt:{},members:[],daily:[],meta:{},pan:{},err:''};
+let unsubs=[];
+
+/* ── data loaders ── */
+async function token(){return auth.currentUser?auth.currentUser.getIdToken():''}
 async function loadMeta(m){
-  if(!AUTH)return;const last=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();const to=m===CUR?TODAY:m+'-'+String(last).padStart(2,'0');
-  if(to<m+'-01'){META={st:'ok',data:{fb:null,ig:null,errors:[]},err:'',at:'',m};render();return}
-  META={...META,st:'loading',m};render();
-  try{const tk=await window.xyAuth.token();
-    const r=await fetch('/api/meta-stats',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({from:m+'-01',to})});
-    const j=await r.json().catch(()=>({}));if(!r.ok&&!(j.fb||j.ig))throw new Error(j.error||(j.errors||[]).map(e=>e.error).join('; ')||('Lỗi '+r.status));
-    META={st:'ok',data:j,err:(j.errors||[]).map(e=>e.where+(e.metric?' · '+e.metric:'')+': '+e.error).join(' | '),at:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),m};
-  }catch(e){META={st:'error',data:null,err:String(e&&e.message||e),at:'',m}}
+  if(S.meta[m]&&S.meta[m].st!=='error')return;const to=m===CUR?TODAY:mEnd(m);
+  if(m>CUR){S.meta[m]={st:'ok',fb:null,ig:null};return}
+  S.meta[m]={st:'loading'};render();
+  try{const r=await fetch('/api/meta-stats',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({from:m+'-01',to})});
+    const j=await r.json().catch(()=>({}));if(!r.ok&&!(j.fb||j.ig))throw new Error(j.error||'Lỗi '+r.status);
+    S.meta[m]={st:'ok',fb:j.fb||null,ig:j.ig||null,err:(j.errors||[]).map(e=>e.where+': '+e.error).join(' | '),at:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})};
+    if(m===CUR)snapshotToday();
+  }catch(e){S.meta[m]={st:'error',err:String(e.message||e)}}
   render();
 }
-const metaOk=()=>META.st==='ok'&&META.m===M&&META.data;
-function metaSum(k){const d=metaOk()?META.data[k]:null;const list=d?(k==='fb'?d.posts:d.media)||[]:[];const n=f=>list.reduce((a,p)=>a+(+p[f]||0),0);
-  return d?{followers:(k==='fb'?d.page:d.account)?.followers??null,posts:list.length,views:n('views'),inter:n('likes')+n('comments')+n('shares'),likes:n('likes'),comments:n('comments'),shares:n('shares'),reach:n('reach'),list}:null}
-const realDays=m=>REAL.days.filter(d=>d.date.startsWith(m)).map(d=>({d:d.date,fb:d.fb[MET],ig:d.ig[MET],tt:d.tt[MET],zl:d.zl[MET]}));
-const msgDays=m=>live()?realDays(m):(m===CUR?S.msgs:[]);
-function msgMonth(m){const t={fb:0,ig:0,tt:0,zl:0};if(!live()&&m!==CUR)return {...t,...(S.msgHist[m]||{})};msgDays(m).forEach(r=>CH.forEach(k=>t[k]+=r[k]));return t}
-const msgSum=m=>{const t=msgMonth(m);return CH.reduce((a,k)=>a+t[k],0)};
-async function loadReal(){
-  if(!AUTH)return;REAL={...REAL,st:'loading'};render();
-  try{const tk=await window.xyAuth.token();
-    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:JSON.stringify({from:'2026-09-01',to:TODAY})});
-    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Lỗi '+r.status));
-    REAL={st:'ok',days:Array.isArray(j.days)?j.days:[],err:(j.errors||[]).map(e=>(e.page||'Pancake')+': '+e.error).join('; '),at:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})};
-  }catch(e){REAL={st:'error',days:[],at:'',err:/fetch/i.test(String(e&&e.message))?'Chưa kết nối được máy chủ PMS. Cần duyệt Pull Request "Thống kê tin nhắn" trên PMS trước.':String(e&&e.message||e)}}
+async function loadPan(m){
+  if(S.pan[m]&&S.pan[m].st!=='error')return;if(m>CUR){S.pan[m]={st:'ok',days:[]};return}
+  const from=m===CUR?addD(TODAY,-40)<m+'-01'?addD(TODAY,-40):m+'-01':m+'-01',to=m===CUR?TODAY:mEnd(m);
+  S.pan[m]={st:'loading',days:[]};render();
+  try{const r=await fetch(PANCAKE_API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:JSON.stringify({from,to})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Lỗi '+r.status);
+    S.pan[m]={st:'ok',days:j.days||[],err:(j.errors||[]).map(e=>(e.page||'Pancake')+': '+e.error).join('; '),at:new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})};
+  }catch(e){S.pan[m]={st:'error',days:[],err:String(e.message||e)}}
   render();
 }
-const srcLine=()=>live()?`<span class="tag ok">Số thật từ Pancake · cập nhật ${REAL.at}</span>${REAL.err?` <span class="hint">Một số trang lỗi: ${esc(REAL.err)}</span>`:''}`:REAL.st==='loading'?'<span class="tag n">Đang lấy số từ Pancake…</span>':REAL.st==='error'?`<span class="tag late">Chưa lấy được số thật</span> <span class="hint">${esc(REAL.err)}</span>`:`<span class="tag n">Dữ liệu mẫu</span> <button class="btn sm ghost" data-act="auth">Đăng nhập PMS để xem số thật</button>`;
+async function snapshotToday(){
+  const d=S.meta[CUR];if(!d)return;const f=d.fb?.page?.followers,i=d.ig?.account?.followers;if(f==null&&i==null)return;
+  try{await setDoc(doc(db,'social_daily',TODAY),{date:TODAY,fb:f??null,ig:i??null,at:serverTimestamp()},{merge:true})}catch(e){}
+}
+function listen(){
+  unsubs.forEach(u=>u());unsubs=[];const m=S.M,fail=e=>{S.err='Không đọc/ghi được dữ liệu dùng chung: '+e.message;render()};
+  unsubs.push(onSnapshot(doc(db,'social_months',m),s=>{S.months[m]=s.exists()?s.data():null;render()},fail));
+  unsubs.push(onSnapshot(query(collection(db,'social_tasks'),where('month','==',m)),s=>{S.tasks[m]=s.docs.map(d=>({id:d.id,...d.data()}));render()},fail));
+  unsubs.push(onSnapshot(query(collection(db,'social_tiktok'),where('month','==',m)),s=>{S.tt[m]=s.docs.map(d=>({id:d.id,...d.data()}));render()},fail));
+  unsubs.push(onSnapshot(collection(db,'social_members'),s=>{S.members=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));render()},fail));
+  const from=addD(m+'-01',-8)<addD(TODAY,-40)?addD(m+'-01',-8):addD(TODAY,-40);
+  unsubs.push(onSnapshot(query(collection(db,'social_daily'),where('date','>=',from)),s=>{S.daily=s.docs.map(d=>d.data()).sort((a,b)=>a.date.localeCompare(b.date));render()},fail));
+  loadMeta(m);loadPan(m);if(m!==CUR){loadMeta(CUR);loadPan(CUR)}
+}
 
-function actual(m){
-  const ps=S.posts.filter(p=>p.date.startsWith(m)&&p.status==='dang');
-  const ms=msgSum(m);
-  const bk=S.book[m]?Object.values(S.book[m]).reduce((a,b)=>a+b,0):0;
-  return {views:ps.reduce((a,p)=>a+(p.views||0),0),inter:ps.reduce((a,p)=>a+(p.inter||0),0),msgs:ms,book:bk,posts:ps.length};
+/* ── computations ── */
+const fbPosts=m=>(S.meta[m]?.fb?.posts||[]).map(p=>({...p,pl:'fb'}));
+const igPosts=m=>(S.meta[m]?.ig?.media||[]).map(p=>({...p,pl:'ig'}));
+const ttPosts=m=>(S.tt[m]||[]).map(p=>({...p,pl:'tt',text:p.title}));
+const allPosts=m=>[...fbPosts(m),...igPosts(m),...ttPosts(m)];
+const inR=(d,a,b)=>d>=a&&d<=b;
+const panDays=(a,b)=>{const src=[...(S.pan[a.slice(0,7)]?.days||[]),...(S.pan[CUR]?.days||[])],seen={};return src.filter(d=>inR(d.date,a,b)&&!seen[d.date]&&(seen[d.date]=1))};
+const snapAt=d=>{let x=null;for(const s of S.daily)if(s.date<=d)x=s;return x};
+function actual(m,a,b){
+  const ps=allPosts(m).filter(p=>inR(p.date,a,b));const n=f=>ps.reduce((s,p)=>s+(+p[f]||0),0);
+  const pd=panDays(a,b);const sum=k=>pd.reduce((s,d)=>s+CH.reduce((t,c)=>t+((d[c]||{})[k]||0),0),0);
+  const s0=snapAt(addD(a,-1)),s1=snapAt(b>TODAY?TODAY:b);let follow=null;
+  if(s0&&s1&&s1.date>s0.date)follow=((s1.fb||0)+(s1.ig||0))-((s0.fb||0)+(s0.ig||0));
+  return {posts_fb:ps.filter(p=>p.pl==='fb').length,posts_ig:ps.filter(p=>p.pl==='ig').length,posts_tt:ps.filter(p=>p.pl==='tt').length,
+    views:n('views'),inter:n('likes')+n('comments')+n('shares'),msgs:sum('inbox'),newcus:sum('newInbox'),follow};
 }
-const postLate=p=>(p.date<=TODAY&&!['dang','lich'].includes(p.status))||(p.date<TODAY&&p.status==='lich');
-const taskLate=t=>(t.st==='done'&&t.doneAt>t.due)||(t.st!=='done'&&t.due<TODAY);
-function mk(id){
-  const ps=S.posts.filter(p=>p.owner===id&&p.date.startsWith(CUR)&&p.date<=TODAY);
-  const ts=S.tasks.filter(t=>t.who===id&&t.m===CUR&&(t.st==='done'||t.due<=TODAY));
-  const po=ps.length?pct(ps.filter(p=>!postLate(p)).length,ps.length):null,to=ts.length?pct(ts.filter(t=>!taskLate(t)).length,ts.length):null;
-  const v=[po,to].filter(x=>x!==null);return {ps:ps.length,po,ts:ts.length,to,sc:v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null};
+function targets(m,wk){
+  const g=S.months[m]||{},t=g.targets||{};if(wk==='all')return t;
+  const w=(g.weeks||[])[wk]||{},o={};KPI.forEach(([k])=>{o[k]=w[k]!=null&&w[k]!==''?+w[k]:(t[k]?Math.round(t[k]/4):0)});return o;
 }
-const purpose=m=>{const p=S.plans[m];return p&&p.goal?`<div class="purpose"><b>Mục đích ${mName(m)}: ${esc(p.goal)}</b><br>Vì sao: ${esc(p.why)}</div>`:''};
-const mnav=()=>`<div class="mnav"><button data-act="mon" data-d="-1" ${M===CUR?'disabled':''} aria-label="Tháng trước">‹</button><b>Tháng ${+M.slice(5)}, ${M.slice(0,4)}</b><button data-act="mon" data-d="1" ${M===NEXT?'disabled':''} aria-label="Tháng sau">›</button></div>`;
-const bar=h=>`<div class="bar"><h1>${h}</h1>${mnav()}</div>`;
-const legend=ks=>`<div class="legend">${ks.map(k=>`<span><i class="dot" style="background:${PL[k].c}"></i>${PL[k].n}</span>`).join('')}</div>`;
-function stack(rows,labels){const mx=Math.max(1,...rows.map(r=>r.fb+r.ig+r.tt+r.zl));return `<div class="chart" role="img" aria-label="Tin nhắn theo kênh">${rows.map(r=>`<div class="col" title="${esc(r.label)}: ${r.fb+r.ig+r.tt+r.zl} tin">${['fb','ig','tt','zl'].map(k=>`<i style="height:${r[k]/mx*100}%;background:${PL[k].c}"></i>`).join('')}</div>`).join('')}</div><div class="xl">${labels.map(l=>`<span>${esc(l)}</span>`).join('')}</div>`}
-const empty=t=>`<section class="card"><p class="hint" style="margin:0">${t}</p></section>`;
+const daysIn=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5)+1;
+const elapsed=(a,b)=>TODAY<a?0:TODAY>=b?1:daysIn(a,TODAY)/daysIn(a,b);
+const canEditTask=t=>S.admin||t.createdBy===S.user.uid||t.whoId===S.user.uid;
+
+/* ── UI pieces ── */
+const TABS=[['ket-qua','Kết quả'],['ke-hoach','Kế hoạch'],['content','Content plan'],['bai-dang','Chỉ số bài đăng']];
+const mnav=()=>`<div class="mnav"><button data-act="mon" data-d="-1" aria-label="Tháng trước">‹</button><b>Tháng ${+S.M.slice(5)}/${S.M.slice(0,4)}</b><button data-act="mon" data-d="1" ${S.M>=addM(CUR,1)?'disabled':''} aria-label="Tháng sau">›</button></div>`;
+const bar=(h,extra='')=>`<div class="bar"><h1>${h}</h1><div class="row">${extra}${mnav()}</div></div>`;
+const status=(o,name)=>!o||o.st==='loading'?`<span class="tag n">Đang lấy ${name}…</span>`:o.st==='error'?`<span class="tag late">${name}: lỗi</span> <span class="hint">${esc(o.err)}</span>`:`<span class="tag ok">${name} · ${o.at||'ok'}</span>${o.err?` <span class="hint">${esc(o.err)}</span>`:''}`;
+const goal=m=>{const g=S.months[m];return g&&g.goal?`<div class="purpose"><b>Mục tiêu ${mName(m)}: ${esc(g.goal)}</b>${g.why?`<br>${esc(g.why)}`:''}</div>`:''};
+function stack(rows){const mx=Math.max(1,...rows.map(r=>CH.reduce((a,k)=>a+r[k],0)));
+  return `<div class="legend">${CH.map(k=>`<span><i class="dot" style="background:${PL[k].c}"></i>${PL[k].n}</span>`).join('')}</div><div class="chart" role="img" aria-label="Lượt nhắn tin theo ngày">${rows.map(r=>`<div class="col" title="${dm(r.date)}: ${CH.map(k=>PL[k].n+' '+r[k]).join(', ')}">${CH.map(k=>`<i style="height:${r[k]/mx*100}%;background:${PL[k].c}"></i>`).join('')}</div>`).join('')}</div><div class="xl">${rows.map(r=>`<span>${+r.date.slice(8)}</span>`).join('')}</div>`}
 
 const V={};
 V['ket-qua']=()=>{
-  if(M===NEXT)return bar('Kết quả tháng 12')+purpose(M)+empty('Tháng 12 chưa bắt đầu nên chưa có số liệu. Kết quả sẽ tự cập nhật mỗi sáng từ ngày 1/12.');
-  const a=actual(M),t=S.plans[M].t,conv=['chuyển thành tương tác','tương tác thành tin nhắn','tin nhắn thành booking'];
-  const pd=S.posts.filter(p=>p.date.startsWith(M)&&p.date<=TODAY),td=S.tasks.filter(x=>x.m===M&&(x.st==='done'||x.due<=TODAY));
-  const best=S.posts.filter(p=>p.date.startsWith(M)&&p.views).sort((x,y)=>y.views-x.views).slice(0,4);
-  const miss=S.posts.filter(p=>p.pl==='tt'&&p.status==='dang'&&p.views==null).length;
-  const r=S.review[M],done=S.closed[M],ro=lv('ket-qua')<3||done;
-  return bar(`Booking từ social đạt ${pct(a.book,t.book)}% mục tiêu`)+purpose(M)+`<div class="grid">
-  <section class="card"><h2>Phễu KPI ${mName(M)}<small>cập nhật tới ${dm(TODAY)}</small></h2>
-  ${OBJ.slice(0,4).map(([k,l],i)=>{const p=pct(a[k],t[k]);return `<div class="frow"><div class="fl"><b>${l}</b><span>mục tiêu ${fmt(t[k])}</span></div><div class="trk${p>=100?' hit':''}"><i style="width:${Math.min(p,100)}%"></i></div><div class="fv">${fmt(a[k])}<small>${p}%</small></div></div>${i<3?`<div class="conv">↓ ${p1(a[OBJ[i+1][0]],a[k])}% ${conv[i]}</div>`:''}`}).join('')}
-  <p class="hint" style="margin:12px 0 0">Lượt xem, tương tác: Meta API (FB, IG) và nhập tay (TikTok). Tin nhắn: Pancake${live()?" (số thật)":" (mẫu)"}. Booking: PMS theo "Nguồn khách".${miss?` <b style="color:var(--warn)">${miss} video TikTok chưa nhập số liệu.</b>`:''}</p></section>
-  <div style="display:grid;gap:16px;align-content:start">
-   <section class="card"><h2>Team làm đúng kế hoạch</h2><div class="stat"><span>Bài đăng đúng lịch</span><b>${pct(pd.filter(p=>!postLate(p)).length,pd.length)}%</b></div><div class="stat"><span>Việc xong đúng hạn</span><b>${pct(td.filter(x=>!taskLate(x)).length,td.length)}%</b></div><div class="stat"><span>Bài đã đăng / kế hoạch</span><b>${a.posts}/${t.posts}</b></div></section>
-   <section class="card"><h2>Bài tốt nhất tháng</h2>${best.map(p=>`<div class="stat" style="padding:7px 0"><span><i class="dot" style="background:${PL[p.pl].c}"></i>${esc(p.title)}</span><b style="font-size:14px">${fmt(p.views)}</b></div>`).join('')}</section>
-  </div></div>
-  <section class="card" style="margin-top:16px"><h2>Điểm từng thành viên<small>% bài đúng lịch và % việc đúng hạn</small></h2><div class="scroll"><table><thead><tr><th>Thành viên</th><th class="r">Bài tới hạn</th><th class="r">Đúng lịch</th><th class="r">Việc tới hạn</th><th class="r">Đúng hạn</th><th class="r">Điểm</th></tr></thead><tbody>${S.members.filter(m=>m.id!=='mai').map(m=>{const k=mk(m.id);return `<tr><td><b>${esc(m.name)}</b> <span class="hint">${esc(m.job)}</span></td><td class="r">${k.ps}</td><td class="r">${k.po==null?'–':k.po+'%'}</td><td class="r">${k.ts}</td><td class="r">${k.to==null?'–':k.to+'%'}</td><td class="r"><b>${k.sc??'–'}</b></td></tr>`}).join('')}</tbody></table></div><p class="hint">Lượt xem, tin nhắn, booking là mục tiêu chung của cả team nên không chia vào điểm cá nhân.</p></section>
-  <section class="card" style="margin-top:16px"><h2>Chốt ${mName(M)}${done?'<span class="tag ok">Đã chốt</span>':''}</h2><div class="grid">
-   <div class="scroll"><table><thead><tr><th>Chỉ số</th><th class="r">Mục tiêu</th><th class="r">Thực tế</th><th class="r">Đạt</th></tr></thead><tbody>${OBJ.map(([k,l])=>{const p=pct(a[k],t[k]);return `<tr><td>${l}</td><td class="r">${fmt(t[k])}</td><td class="r">${fmt(a[k])}</td><td class="r"><span class="tag ${p>=100?'ok':'late'}">${p}%</span></td></tr>`}).join('')}</tbody></table></div>
-   <form id="revForm" style="display:grid;gap:10px"><div id="revErr"></div>
-    <label class="hint">Điều làm tốt, nên giữ<textarea id="rGood" ${ro?'disabled':''}>${esc(r.good)}</textarea></label>
-    <label class="hint">Chỉ số chưa đạt và vì sao<textarea id="rBad" ${ro?'disabled':''}>${esc(r.bad)}</textarea></label>
-    <label class="hint">Thay đổi cho tháng sau<textarea id="rNext" ${ro?'disabled':''}>${esc(r.next)}</textarea></label>
-    <div class="row">${done?(lv('ke-hoach')?`<button type="button" class="btn lime" data-act="goPlan">Xem kế hoạch tháng 12 →</button>`:''):`<button class="btn" ${ro?'disabled':''}>Chốt ${mName(M)}</button>`}${lv('ket-qua')<3&&!done?'<span class="hint">Bạn chỉ có quyền xem.</span>':''}</div>
-   </form></div></section><p class="sample">Số liệu là dữ liệu mẫu để xem thử giao diện.</p>`;
+  const m=S.M,W=WEEKS(m),sel=S.wk==='all'?{from:m+'-01',to:mEnd(m),label:'Cả tháng'}:W[S.wk];
+  const a=actual(m,sel.from,sel.to),t=targets(m,S.wk),el=elapsed(sel.from,sel.to),hasT=KPI.some(([k])=>t[k]);
+  const tasks=(S.tasks[m]||[]).filter(x=>S.wk==='all'||x.week===S.wk),due=tasks.filter(x=>x.due&&x.due.slice(0,10)<=TODAY),okd=due.filter(x=>x.status==='done');
+  const wkp=`<div class="pills"><button data-act="wk" data-w="all" class="${S.wk==='all'?'on':''}">Cả tháng</button>${W.map(w=>`<button data-act="wk" data-w="${w.i}" class="${S.wk===w.i?'on':''}">${w.label} · ${w.range}</button>`).join('')}</div>`;
+  let h=bar('Kết quả '+mName(m))+goal(m)+`<div class="row" style="margin-bottom:12px">${status(S.meta[m],'Meta')} ${status(S.pan[m],'Pancake')}</div>`;
+  h+=`<div class="sec">1 · Kết quả so với mục tiêu</div><div class="row" style="margin-bottom:12px">${wkp}</div><div class="grid2"><section class="card"><h2>${esc(sel.label)}<small>${dm(sel.from)} → ${dm(sel.to)} · vạch cam = tiến độ thời gian ${Math.round(el*100)}%</small></h2>`;
+  h+=hasT?KPI.map(([k,l,src])=>{const v=a[k],tg=t[k]||0,p=pct(v||0,tg);return `<div class="krow"><div><b>${l}</b><span class="src">${src}</span></div><div class="trk${p>=100?' hit':''}"><i style="width:${Math.min(p,100)}%"></i>${tg&&el>0&&el<1?`<span class="mark" style="left:${el*100}%"></span>`:''}</div><div class="kv">${v==null?'<span class="hint" style="font-size:12px">chưa đủ dữ liệu</span>':fmt(v)}<small>${tg?`/ ${fmt(tg)} · ${p}%`:'chưa đặt mục tiêu'}</small></div></div>`}).join(''):`<p class="hint">Chưa đặt mục tiêu cho ${mName(m)}. ${S.admin?'<button class="btn sm lime" data-act="goTab" data-t="ke-hoach">Đặt mục tiêu →</button>':'Trân sẽ đặt mục tiêu ở trang Kế hoạch.'}</p>`+KPI.map(([k,l])=>`<div class="stat"><span>${l}</span><b>${a[k]==null?'–':fmt(a[k])}</b></div>`).join('');
+  h+=`</section><div style="display:grid;gap:16px;align-content:start"><section class="card"><h2>Công việc team<small>${esc(sel.label)}</small></h2><div class="stat"><span>Tổng việc</span><b>${tasks.length}</b></div><div class="stat"><span>Đã xong</span><b>${tasks.filter(x=>x.status==='done').length}</b></div><div class="stat"><span>Tới hạn mà chưa xong</span><b class="${due.length-okd.length?'down':''}">${due.length-okd.length}</b></div><div class="stat"><span>Đúng hạn (trong số tới hạn)</span><b>${due.length?pct(okd.filter(x=>!x.doneAt||x.doneAt<=x.due).length,due.length)+'%':'–'}</b></div></section>`;
+  const best=allPosts(m).filter(p=>inR(p.date,sel.from,sel.to)&&p.views).sort((x,y)=>y.views-x.views).slice(0,5);
+  h+=`<section class="card"><h2>Bài nổi bật<small>theo lượt xem</small></h2>${best.length?best.map(p=>`<div class="stat"><span class="clip"><i class="dot" style="background:${PL[p.pl].c}"></i>${p.link?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.text||'(không có chữ)')}</a>`:esc(p.text)}</span><b style="font-size:14px">${fmt(p.views)}</b></div>`).join(''):'<p class="hint">Chưa có bài.</p>'}</section></div></div>`;
+  // part 2: current page metrics
+  const y=addD(TODAY,-1),pd=panDays(addD(TODAY,-14),TODAY),day=d=>pd.find(x=>x.date===d),cm=S.meta[CUR]||{};
+  const msgOn=(d,c)=>((day(d)||{})[c]||{}).inbox||0,last7=c=>{let s=0;for(let i=1;i<=7;i++)s+=msgOn(addD(TODAY,-i),c);return s};
+  const sT=snapAt(TODAY),sY=snapAt(y),s7=snapAt(addD(TODAY,-7));
+  const fol=(k,now)=>{const d1=sY&&sY.date<TODAY&&now!=null&&sY[k]!=null?now-sY[k]:null,d7=s7&&s7.date<=addD(TODAY,-7)&&now!=null&&s7[k]!=null?now-s7[k]:null;
+    const f=v=>v==null?'':`<em class="${v>=0?'up':'down'}">${v>=0?'+':''}${fmt(v)}</em>`;return `<div class="stat"><span>Người theo dõi</span><b>${fmt(now)}</b></div><div class="stat"><span>Thay đổi hôm qua / 7 ngày</span><b style="font-size:14px">${f(d1)||'–'} · ${f(d7)||'–'}</b></div>`};
+  const p7=pl=>{const ps=allPosts(CUR).filter(p=>p.pl===pl&&p.date>=addD(TODAY,-6));return {n:ps.length,l:ps.reduce((s,p)=>s+(+p.likes||0),0),i:ps.reduce((s,p)=>s+(+p.likes||0)+(+p.comments||0)+(+p.shares||0),0)}};
+  const card=(k,extra)=>`<section class="card plat"><h3><i class="dot" style="background:${PL[k].c}"></i>${PL[k].n}</h3>${extra}<div class="stat"><span>Tin nhắn hôm nay</span><b>${fmt(msgOn(TODAY,k))}</b></div><div class="stat"><span>Hôm qua / TB 7 ngày</span><b style="font-size:15px">${fmt(msgOn(y,k))} · ${(last7(k)/7).toFixed(1).replace('.',',')}</b></div></section>`;
+  const postStat=k=>{const x=p7(k);return `<div class="stat"><span>Bài 7 ngày qua</span><b>${x.n}</b></div><div class="stat"><span>Lượt thích / tương tác bài 7 ngày</span><b style="font-size:15px">${fmt(x.l)} · ${fmt(x.i)}</b></div>`};
+  h+=`<div class="sec">2 · Chỉ số hiện tại trên các trang <span class="hint" style="text-transform:none;letter-spacing:0;font-weight:500">· hôm nay ${dm(TODAY)}</span></div>`;
+  h+=`<div class="plats">${card('fb',fol('fb',cm.fb?.page?.followers??null)+postStat('fb'))}${card('ig',fol('ig',cm.ig?.account?.followers??null)+postStat('ig'))}${card('tt',postStat('tt')+'<p class="hint" style="margin:4px 0">Người theo dõi TikTok: chưa kết nối API.</p>')}${card('zl','')}</div>`;
+  const rows=[];for(let i=13;i>=0;i--){const d=addD(TODAY,-i),x=day(d)||{};rows.push({date:d,...Object.fromEntries(CH.map(c=>[c,(x[c]||{}).inbox||0])),nc:CH.reduce((s,c)=>s+((x[c]||{}).newInbox||0),0)})}
+  h+=`<div class="grid2" style="margin-top:16px"><section class="card"><h2>Lượt nhắn tin mỗi ngày<small>14 ngày gần nhất · Pancake</small></h2>${stack(rows)}</section><section class="card"><h2>Theo ngày</h2><div class="scroll"><table><thead><tr><th>Ngày</th><th class="r">Tin nhắn</th><th class="r">Khách mới</th><th class="r">Follow FB</th><th class="r">Follow IG</th></tr></thead><tbody>${rows.slice().reverse().map(r=>{const s=S.daily.find(x=>x.date===r.date);return `<tr><td>${dm(r.date)}</td><td class="r">${fmt(CH.reduce((a,c)=>a+r[c],0))}</td><td class="r">${fmt(r.nc)}</td><td class="r">${fmt(s?.fb)}</td><td class="r">${fmt(s?.ig)}</td></tr>`}).join('')}</tbody></table></div><p class="hint">Số người theo dõi được ghi lại mỗi ngày có người mở web (bắt đầu từ ${S.daily[0]?dm(S.daily[0].date):'hôm nay'}).</p></section></div>`;
+  return h;
 };
 
 V['ke-hoach']=()=>{
-  const p=S.plans[M],a=actual(M),lk=locked(M),head=bar('Kế hoạch '+mName(M));
-  if(lk)return head+`<div class="lock">Chốt tháng 11 trước rồi mới lập kế hoạch tháng 12, để mục tiêu mới dựa trên kết luận tháng cũ.</div>`+(lv('ket-qua')?`<button class="btn" data-act="goTab" data-t="ket-qua">Đi tới chốt tháng 11 →</button>`:'');
-  const rev=M===NEXT?S.review[CUR]:null;
-  return head+(rev&&rev.next?`<div class="purpose"><b>Kết luận tháng 11 cần mang sang</b><br>${esc(rev.next)}</div>`:'')+`<div class="row" style="margin-bottom:14px">${canPlan()?`<button class="btn" data-act="editPlan">Sửa mục đích & KPI</button>`:''}${canAddTask()?`<button class="btn lime" data-act="newTask" data-g="views">+ Thêm việc</button>`:''}<span class="hint">Bấm vào một việc để cập nhật trạng thái.</span></div>
-  <div class="tree"><div class="node root"><small>Mục đích</small><div style="font-weight:700;font-size:16px;margin-top:2px">${esc(p.goal)||'Chưa đặt mục đích'}</div><p>${esc(p.why)||'Ghi lý do để cả team nhớ vì sao.'}</p></div>
-  <div class="branches">${OBJ.map(([k,l])=>{const ts=S.tasks.filter(t=>t.m===M&&t.goal===k).sort((x,y)=>x.due.localeCompare(y.due)),pp=pct(a[k],p.t[k]);
-   return `<div class="br"><div class="node obj"><b>${l}</b><div class="nums"><span>${fmt(a[k])} / ${fmt(p.t[k])}</span><span>${p.t[k]?pp+'%':'chưa đặt'}</span></div><div class="trk thin${pp>=100?' hit':''}"><i style="width:${Math.min(pp,100)}%"></i></div></div>
-   <div class="leaves">${ts.map(t=>`<button class="leaf" data-act="openTask" data-id="${t.id}"><span class="ck ${t.st}"></span><span><span class="t">${esc(t.title)}</span><br><span class="m">${esc(mem(t.who).name)} · hạn ${dm(t.due)}</span></span>${taskLate(t)?`<span class="tag late">${t.st==='done'?'xong trễ':'quá hạn'}</span>`:t.st==='done'?'<span class="tag ok">xong</span>':`<span class="tag n">${t.st==='doing'?'đang làm':'cần làm'}</span>`}</button>`).join('')}${canAddTask()?`<button class="addl" data-act="newTask" data-g="${k}">+ Việc cho mục tiêu này</button>`:ts.length?'':'<span class="hint">Chưa có việc</span>'}</div></div>`}).join('')}</div></div>`;
+  const m=S.M,g=S.months[m]||{},t=g.targets||{},W=WEEKS(m),ts=S.tasks[m]||[];
+  let h=bar('Kế hoạch '+mName(m),S.admin?`<button class="btn" data-act="editGoal">${g.targets?'Sửa mục tiêu':'Đặt mục tiêu tháng'}</button>`:'')+goal(m);
+  h+=`<section class="card"><h2>Mục tiêu ${mName(m)} chia theo tuần<small>${S.admin?'Bấm "Sửa mục tiêu" để chỉnh. Ô tuần để trống = chia đều tháng / 4.':'Chỉ Trân chỉnh được mục tiêu.'}</small></h2><div class="scroll"><table><thead><tr><th>Chỉ số</th><th class="r">Cả tháng</th>${W.map(w=>`<th class="r">${w.label}<br><span style="font-weight:400">${w.range}</span></th>`).join('')}</tr></thead><tbody>${KPI.map(([k,l])=>`<tr><td>${l}</td><td class="r"><b>${fmt(t[k]||0)}</b></td>${W.map(w=>`<td class="r">${fmt(targets(m,w.i)[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+  h+=`<div class="sec">Công việc theo tuần</div><div class="weeks">${W.map(w=>{const list=ts.filter(x=>x.week===w.i).sort((a,b)=>(a.due||'').localeCompare(b.due||'')),tw=targets(m,w.i),aw=actual(m,w.from,w.to),now=inR(TODAY,w.from,w.to);
+    return `<div class="wk${now?' now':''}"><h3>${w.label}<small>${w.range}${now?' · tuần này':''}</small></h3><div class="wt">${KPI.filter(([k])=>tw[k]).map(([k,l])=>`<div><span>${l}</span><b>${aw[k]==null?'–':fmt(aw[k])}/${fmt(tw[k])}</b></div>`).join('')||'<span class="hint">Chưa có mục tiêu tuần</span>'}</div>
+    ${list.map(x=>{const late=x.status!=='done'&&x.due&&x.due.slice(0,16)<vnNow().toISOString().slice(0,16);return `<button class="task ${x.status}" data-act="task" data-id="${x.id}"><span class="ck ${x.status}"></span><span><span class="t">${esc(x.title)}</span><br><span class="m">${esc(x.who||'Chưa giao')} · ${x.due?dm(x.due)+' '+x.due.slice(11,16):'chưa có hạn'}</span> ${late?'<span class="tag late">quá hạn</span>':x.status==='doing'?'<span class="tag n">đang làm</span>':''}</span></button>`}).join('')}
+    <button class="addl" data-act="newTask" data-w="${w.i}">+ Thêm công việc</button></div>`}).join('')}</div><p class="hint">Bấm ô vuông trong một việc để đổi trạng thái nhanh (Cần làm → Đang làm → Xong); bấm vào chữ để sửa chi tiết.</p>`;
+  return h;
 };
 
-V['noi-dung']=()=>{
-  const st=`<div class="pills" style="margin-bottom:14px"><button data-act="sub" data-s="lich" class="${sub==='lich'?'on':''}">Content plan & lịch đăng</button><button data-act="sub" data-s="chiso" class="${sub==='chiso'?'on':''}">Chỉ số bài đăng</button></div>`;
-  const ps=S.posts.filter(p=>p.date.startsWith(M)).sort((a,b)=>a.date.localeCompare(b.date));
-  if(sub==='lich'){
-    const [y,m]=M.split('-').map(Number),off=(new Date(y,m-1,1).getDay()+6)%7,days=new Date(y,m,0).getDate(),cells=[];
-    for(let i=0;i<off;i++)cells.push(null);for(let d=1;d<=days;d++)cells.push(M+'-'+String(d).padStart(2,'0'));while(cells.length%7)cells.push(null);
-    const cnt=k=>ps.filter(p=>p.pil===k).length,mx=Math.max(1,...Object.keys(PIL).map(cnt));
-    return bar('Nội dung '+mName(M))+st+`<div class="split"><div><div class="row" style="justify-content:space-between;margin-bottom:6px">${legend(['fb','ig','tt'])}${lv('noi-dung')>=2?`<button class="btn lime" data-act="newPost">+ Bài mới</button>`:''}</div>
-    <div class="cal">${['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<div class="h">${d}</div>`).join('')}${cells.map(c=>c?`<div class="day${c===TODAY?' today':''}"><span class="n">${+c.slice(8)}</span>${S.posts.filter(p=>p.date===c).map(p=>`<button class="chip s-${p.status}${postLate(p)?' late':''}" style="--pc:${PL[p.pl].c};background:${PL[p.pl].c}" data-act="openPost" data-id="${p.id}" title="${esc(p.title)} · ${ST[p.status]}">${esc(p.title)}</button>`).join('')}</div>`:'<div class="day out"></div>').join('')}</div>
-    <p class="hint">Viền nét đứt: ý tưởng, đang làm · viền liền: chờ duyệt · nhạt: đã lên lịch · đặc: đã đăng · viền cam: trễ lịch.</p></div>
-    <div style="display:grid;gap:16px"><section class="card"><h2>Cơ cấu nội dung<small>${ps.length} bài</small></h2>${Object.entries(PIL).map(([k,l])=>`<div class="mix"><span>${l}</span><div class="trk thin"><i style="width:${cnt(k)/mx*100}%"></i></div><b class="r">${cnt(k)}</b></div>`).join('')}</section>
-    <section class="card"><h2>Theo trạng thái</h2>${Object.entries(ST).map(([k,l])=>`<div class="stat" style="padding:6px 0"><span>${l}</span><b style="font-size:16px">${ps.filter(p=>p.status===k).length}</b></div>`).join('')}</section></div></div>`;
-  }
-  const pub=ps.filter(p=>p.status==='dang');const tot=k=>{const x=pub.filter(p=>p.pl===k);return {n:x.length,v:x.reduce((a,p)=>a+(p.views||0),0),i:x.reduce((a,p)=>a+(p.inter||0),0)}};
-  return bar('Nội dung '+mName(M))+st+(pub.length?`<div class="chs">${['fb','ig','tt'].map(k=>{const x=tot(k);return `<section class="card ch"><h3><i class="dot" style="background:${PL[k].c}"></i>${PL[k].n}</h3><div class="stat"><span>Bài đã đăng</span><b>${x.n}</b></div><div class="stat"><span>Lượt xem</span><b>${fmt(x.v)}</b></div><div class="stat"><span>Tỷ lệ tương tác</span><b>${p1(x.i,x.v)}%</b></div></section>`}).join('')}</div>
-  <section class="card"><h2>Từng bài đăng<small>FB, IG tự cập nhật mỗi sáng · TikTok nhập tay</small></h2><div class="scroll"><table><thead><tr><th>Ngày</th><th>Bài</th><th>Chủ đề</th><th>Phụ trách</th><th class="r">Lượt xem</th><th class="r">Tương tác</th><th class="r">Tỷ lệ</th><th></th></tr></thead><tbody>${pub.map(p=>`<tr><td class="r">${dm(p.date)}</td><td><i class="dot" style="background:${PL[p.pl].c}"></i>${esc(p.title)}</td><td class="hint">${PIL[p.pil]||''}</td><td>${esc(mem(p.owner).name)}</td>${p.views==null?`<td colspan="3" class="r"><span class="tag late">chưa có số liệu</span></td>`:`<td class="r">${fmt(p.views)}</td><td class="r">${fmt(p.inter)}</td><td class="r">${p1(p.inter,p.views)}%</td>`}<td class="r">${p.pl==='tt'&&canPost(p)?`<button class="btn sm ghost" data-act="openPost" data-id="${p.id}">Nhập số</button>`:p.link?`<a href="${esc(p.link)}" class="hint">Mở bài</a>`:''}</td></tr>`).join('')}</tbody></table></div></section>`:empty('Chưa có bài nào được đăng trong '+mName(M)+'.'));
+V['content']=()=>bar('Content plan '+mName(S.M))+`<div class="empty"><b>Content plan đang chờ mẫu</b><p class="hint" style="margin:0">Bảng content plan sẽ được dựng theo mẫu Trân gửi (các cột, trạng thái, người phụ trách…).</p></div>`;
+
+V['bai-dang']=()=>{
+  const m=S.M;let ps=allPosts(m);if(S.plat!=='all')ps=ps.filter(p=>p.pl===S.plat);
+  const [sk,sd]=S.sort,val=(p,k)=>k==='rate'?((+p.likes||0)+(+p.comments||0)+(+p.shares||0))/(+p.views||1e9):k==='date'?p.date:(+p[k]||0);
+  ps.sort((a,b)=>(val(a,sk)>val(b,sk)?1:val(a,sk)<val(b,sk)?-1:0)*sd);
+  const sum=k=>ps.reduce((s,p)=>s+(+p[k]||0),0);
+  const th=(k,l)=>`<th class="r sort" data-act="sort" data-k="${k}">${l}${sk===k?(sd>0?' ▲':' ▼'):''}</th>`;
+  const pills=`<div class="pills">${[['all','Tất cả'],['fb','Facebook'],['ig','Instagram'],['tt','TikTok']].map(([k,l])=>`<button data-act="plat" data-p="${k}" class="${S.plat===k?'on':''}">${l}</button>`).join('')}</div>`;
+  let h=bar('Chỉ số bài đăng '+mName(m),`<button class="btn lime" data-act="newTT">+ Nhập bài TikTok</button>`)+`<div class="row" style="justify-content:space-between;margin-bottom:12px">${pills}<span>${status(S.meta[m],'Meta')}</span></div>`;
+  h+=`<div class="plats" style="margin-bottom:16px">${['fb','ig','tt'].map(k=>{const x=allPosts(m).filter(p=>p.pl===k),n=f=>x.reduce((s,p)=>s+(+p[f]||0),0),it=n('likes')+n('comments')+n('shares');return `<section class="card plat"><h3><i class="dot" style="background:${PL[k].c}"></i>${PL[k].n}</h3><div class="stat"><span>Bài đăng</span><b>${x.length}</b></div><div class="stat"><span>Lượt xem</span><b>${fmt(n('views'))}</b></div><div class="stat"><span>Tương tác</span><b>${fmt(it)}</b></div><div class="stat"><span>Tỷ lệ tương tác / xem</span><b>${p1(it,n('views'))}%</b></div></section>`}).join('')}</div>`;
+  h+=`<section class="card"><div class="scroll"><table><thead><tr><th class="sort" data-act="sort" data-k="date">Ngày${sk==='date'?(sd>0?' ▲':' ▼'):''}</th><th>Kênh</th><th>Nội dung</th><th>Loại</th>${th('views','Lượt xem')}${th('reach','Tiếp cận')}${th('likes','Thích')}${th('comments','Bình luận')}${th('shares','Chia sẻ')}${th('saved','Lưu')}${th('rate','Tương tác/xem')}<th></th></tr></thead><tbody>
+  ${ps.map(p=>{const it=(+p.likes||0)+(+p.comments||0)+(+p.shares||0);return `<tr><td>${dm(p.date)}</td><td><i class="dot" style="background:${PL[p.pl].c}"></i>${PL[p.pl].n}</td><td class="clip" title="${esc(p.text)}">${p.link?`<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.text||'(không có chữ)')}</a>`:esc(p.text||'')}</td><td class="hint">${esc((p.type||'').replace(/_/g,' ').toLowerCase())}</td><td class="r">${fmt(p.views)}</td><td class="r">${fmt(p.reach)}</td><td class="r">${fmt(p.likes)}</td><td class="r">${fmt(p.comments)}</td><td class="r">${fmt(p.shares)}</td><td class="r">${fmt(p.saved)}</td><td class="r">${p.views?p1(it,p.views)+'%':'–'}</td><td>${p.pl==='tt'?`<button class="btn sm ghost" data-act="editTT" data-id="${p.id}">Sửa</button>`:''}</td></tr>`}).join('')||`<tr><td colspan="12" class="hint">Chưa có bài đăng trong ${mName(m)}.</td></tr>`}
+  </tbody>${ps.length?`<tfoot><tr><th colspan="4">Tổng ${ps.length} bài</th><th class="r">${fmt(sum('views'))}</th><th class="r">${fmt(sum('reach'))}</th><th class="r">${fmt(sum('likes'))}</th><th class="r">${fmt(sum('comments'))}</th><th class="r">${fmt(sum('shares'))}</th><th class="r">${fmt(sum('saved'))}</th><th class="r">${p1(sum('likes')+sum('comments')+sum('shares'),sum('views'))}%</th><th></th></tr></tfoot>`:''}</table></div>
+  <p class="hint">Facebook & Instagram lấy tự động từ Meta (cập nhật 15 phút/lần). Facebook không còn cho xem "tiếp cận" từng bài. TikTok chưa có API nên nhập tay.</p></section>`;
+  return h;
 };
 
-V['chi-so']=()=>{
-  if(M===NEXT)return bar('Chỉ số tháng 12')+empty('Tháng 12 chưa có số liệu.');
-  let rows,labels;
-  const md=msgDays(M);
-  if(per==='day'){rows=md.map(r=>({...r,label:dm(r.d)}));labels=md.map(r=>String(+r.d.slice(8)));}
-  else if(per==='week'){const w={};md.forEach(r=>{const dt=new Date(r.d+'T00:00'),mo=new Date(dt);mo.setDate(dt.getDate()-((dt.getDay()+6)%7));const k=mo.toDateString();w[k]=w[k]||{fb:0,ig:0,tt:0,zl:0,f:r.d,t:r.d};['fb','ig','tt','zl'].forEach(x=>w[k][x]+=r[x]);w[k].t=r.d});rows=Object.values(w).map(x=>({...x,label:dm(x.f)+'–'+dm(x.t)}));labels=rows.map(x=>x.label);}
-  else{rows=['2026-09','2026-10',CUR].map(k=>({...msgMonth(k),label:'Tháng '+ +k.slice(5)}));labels=rows.map(x=>x.label);}
-  const ms=msgMonth(M);const bk=S.book[M],pub=S.posts.filter(p=>p.date.startsWith(M)&&p.status==='dang');
-  const vw=k=>(k==='fb'||k==='ig')&&metaSum(k)?metaSum(k).views:pub.filter(p=>p.pl===k).reduce((a,p)=>a+(p.views||0),0),it=k=>(k==='fb'||k==='ig')&&metaSum(k)?metaSum(k).inter:pub.filter(p=>p.pl===k).reduce((a,p)=>a+(p.inter||0),0);
-  const pm=msgSum('2026-10'),cm=msgSum(M),pb=Object.values(S.book['2026-10']).reduce((a,b)=>a+b,0),cb=Object.values(bk).reduce((a,b)=>a+b,0);
-  return bar(cm>=pm?`Tin nhắn tăng ${pct(cm-pm,pm)}% so với tháng 10`:`Tin nhắn giảm ${pct(pm-cm,pm)}% so với tháng 10`)+`<div class="row" style="margin:-6px 0 14px">${srcLine()}${live()?`<div class="pills" style="margin-left:auto"><button data-act="met" data-m="inbox" class="${MET==='inbox'?'on':''}">Hội thoại inbox</button><button data-act="met" data-m="newInbox" class="${MET==='newInbox'?'on':''}">Khách mới nhắn</button></div>`:''}</div><div class="chs">${['fb','ig','tt','zl'].map(k=>`<section class="card ch"><h3><i class="dot" style="background:${PL[k].c}"></i>${PL[k].n}</h3>${k!=='zl'?`<div class="stat"><span>Lượt xem</span><b>${fmt(vw(k))}</b></div><div class="stat"><span>Tương tác</span><b>${fmt(it(k))}</b></div>`:'<div class="stat"><span>Kênh nhắn tin</span><b class="hint" style="font-size:13px">không có bài</b></div>'}<div class="stat"><span>Tin nhắn</span><b>${fmt(ms[k])}</b></div><div class="stat"><span>Booking <span class="hint">(mẫu)</span></span><b>${bk[k]}</b></div><div class="stat"><span>Tỷ lệ chốt</span><b>${p1(bk[k],ms[k])}%</b></div></section>`).join('')}</div>
-  <div class="grid"><section class="card"><h2>Tin nhắn mới<small>nguồn: Pancake</small></h2><div class="pills" style="margin-bottom:8px">${[['day','Ngày'],['week','Tuần'],['month','Tháng']].map(([k,l])=>`<button data-act="per" data-p="${k}" class="${per===k?'on':''}">${l}</button>`).join('')}</div>${legend(['fb','ig','tt','zl'])}${stack(rows,labels)}</section>
-  <section class="card"><h2>So với tháng 10</h2><div class="stat"><span>Tin nhắn</span><b>${fmt(cm)} <span class="tag ${cm>=pm?'ok':'late'}">${cm>=pm?'+':'−'}${pct(Math.abs(cm-pm),pm)}%</span></b></div><div class="stat"><span>Booking từ social</span><b>${cb} <span class="tag ok">+${pct(cb-pb,pb)}%</span></b></div><div class="stat"><span>Tỷ lệ chốt</span><b>${p1(cb,cm)}%</b></div><p class="hint">Tỷ lệ chốt còn phụ thuộc người trả lời inbox, nên xem riêng, không tính vào điểm team content.</p></section></div>
-  ${metaCard()}<p class="sample">${live()?"Tin nhắn là số thật từ Pancake (gộp mọi trang theo kênh). Lượt xem, tương tác, booking vẫn là dữ liệu mẫu.":"Dữ liệu mẫu. Bản thật: Meta API (FB, IG), Pancake (tin nhắn 4 kênh), PMS (booking theo nguồn)."}</p>`;
-};
-
-V['cai-dat']=()=>{
-  const can=lv('cai-dat')===3;
-  const nav=`<nav class="snav" aria-label="Mục cài đặt"><button data-act="sec" data-s="quyen" class="${sec==='quyen'?'on':''}">Nhân sự & quyền truy cập</button><button data-act="sec" data-s="ketnoi" class="${sec==='ketnoi'?'on':''}">Kết nối dữ liệu</button></nav>`;
-  let body;
-  if(sec==='quyen'){body=`<section class="card"><h2>Phân quyền theo từng tab<small>${can?'Chọn mức quyền rồi bấm Lưu':'Chỉ người có quyền "Phân quyền" được thay đổi'}</small></h2>${S.members.map(u=>{const cur=pend[u.id]||S.perm[u.id],dirty=!!pend[u.id],given=TABS.filter(([t])=>cur[t]>0).length;
-    return `<div class="user"><div class="uh"><span class="av">${esc(u.name[0])}</span><b>${esc(u.name)}</b><span class="role${u.admin?' admin':''}">${u.admin?'Quản trị':'Thành viên'}</span><span class="hint">${esc(u.job)} · đã cấp ${given}/${TABS.length} tab</span>${can&&!u.admin?`<button class="btn sm ${dirty?'lime':''}" style="margin-left:auto" data-act="savePerm" data-u="${u.id}">${dirty?'Lưu *':'Lưu'}</button>`:''}</div>
-    ${TABS.map(([t,l])=>`<div class="prow"><span class="hint">${l}</span><div class="seg">${OPT[t].map(o=>`<button data-act="setPerm" data-u="${u.id}" data-t="${t}" data-l="${o}" class="${cur[t]===o?'on':''}" ${!can||u.admin?'disabled':''}>${LVL(t,o)}</button>`).join('')}</div></div>`).join('')}</div>`}).join('')}
-    <p class="hint">"Sửa phần của mình": chỉ sửa bài và việc được giao cho mình; bài gửi lên ở trạng thái Chờ duyệt. Tài khoản Quản trị luôn có toàn quyền.</p></section>`}
-  else{const C=[['Meta: Facebook + Instagram','Lượt xem, tương tác từng bài, kéo mỗi sáng 6h','Chưa kết nối','late'],['Pancake','Số tin nhắn theo ngày cho FB, IG, TikTok, Zalo, lấy qua máy chủ PMS',live()?'Đang lấy số thật':REAL.st==='error'?'Lỗi kết nối':'Cần đăng nhập PMS',live()?'ok':REAL.st==='error'?'late':'n'],['PMS Xanh Yên (Firebase)','Booking theo trường "Nguồn khách"','Sẵn sàng','ok'],['TikTok','Nhập tay số liệu từng video, nối tự động sau','Nhập tay','n']];
-    body=`<section class="card"><h2>Kết nối dữ liệu<small>token lưu phía máy chủ, không nằm trên trình duyệt</small></h2>${C.map(c=>`<div class="conn"><div><b>${c[0]}</b><div class="hint">${c[1]}</div></div><span class="tag ${c[3]}">${c[2]}</span></div>`).join('')}</section>`}
-  return `<div class="bar"><h1>Cài đặt</h1></div><div class="set">${nav}<div>${body}</div></div>`;
-};
-
-function dlg(html){document.getElementById('dlg').innerHTML=`<div class="ov" data-act="close"><div class="dlg" role="dialog" aria-modal="true">${html}</div></div>`;setTimeout(()=>{const f=document.querySelector('.dlg input:not(:disabled),.dlg select:not(:disabled)');f&&f.focus()},0)}
-const close=()=>{document.getElementById('dlg').innerHTML=''};
-function openPost(id){
-  const p=id?S.posts.find(x=>x.id===id):{date:M===CUR?TODAY:NEXT+'-10',pl:'fb',pil:'phong',title:'',owner:lv('noi-dung')===3?'linh':S.user,status:'y',views:null,inter:null,link:''};
-  const ed=canPost(id?p:null),ap=lv('noi-dung')===3,sts=Object.entries(ST).filter(([k])=>ap||k!=='lich'||p.status===k);
-  const met=p.pl==='tt'?`<label>Lượt xem<input id="dV" type="number" min="0" value="${p.views??''}" ${ed?'':'disabled'}></label><label>Tương tác<input id="dI" type="number" min="0" value="${p.inter??''}" ${ed?'':'disabled'}></label>`
-   :`<div class="auto wide">${p.status==='dang'&&p.link?(p.views!=null?`Tự động từ Meta: <b>${fmt(p.views)}</b> lượt xem · <b>${fmt(p.inter)}</b> tương tác`:'Đã nhận link. Số liệu cập nhật lúc 6h sáng mai.'):'Khi bài "Đã đăng" và có link, app tự lấy số liệu từ Meta mỗi sáng.'}</div>`;
-  dlg(`<h3>${id?'Bài đăng':'Bài mới'}</h3><form class="form" id="postForm" data-id="${id||''}">
-  <label class="wide">Tiêu đề<input id="dT" value="${esc(p.title)}" required ${ed?'':'disabled'}></label>
-  <label>Kênh<select id="dP" ${ed?'':'disabled'}>${['fb','ig','tt'].map(k=>`<option value="${k}"${p.pl===k?' selected':''}>${PL[k].n}</option>`).join('')}</select></label>
-  <label>Chủ đề<select id="dC" ${ed?'':'disabled'}>${Object.entries(PIL).map(([k,l])=>`<option value="${k}"${p.pil===k?' selected':''}>${l}</option>`).join('')}</select></label>
-  <label>Ngày đăng<input id="dD" type="date" value="${p.date}" ${ed?'':'disabled'}></label>
-  <label>Phụ trách<select id="dO" ${ap?'':'disabled'}>${S.members.map(m=>`<option value="${m.id}"${p.owner===m.id?' selected':''}>${esc(m.name)}</option>`).join('')}</select></label>
-  <label class="wide">Trạng thái<select id="dS" ${ed?'':'disabled'}>${sts.map(([k,l])=>`<option value="${k}"${p.status===k?' selected':''}>${l}</option>`).join('')}</select>${!ap&&ed?'<span>Gửi "Chờ duyệt" để Quản trị duyệt thành "Đã lên lịch".</span>':''}</label>
-  <label class="wide">Link bài sau khi đăng<input id="dL" type="url" value="${esc(p.link)}" placeholder="Dán link để app tự khớp số liệu" ${ed?'':'disabled'}></label>
-  ${met}<div class="wide row">${ed?'<button class="btn">Lưu</button>':''}${ed&&id?`<button type="button" class="btn ghost" data-act="delPost" data-id="${id}">Xoá bài</button>`:''}<button type="button" class="btn ghost" data-act="close">Đóng</button>${ed?'':'<span class="hint">Bạn chỉ có quyền xem bài này.</span>'}</div></form>`);
-}
-function openTask(id,g){
-  const t=id?S.tasks.find(x=>x.id===id):{title:'',goal:g||'views',who:lv('ke-hoach')===3?'linh':S.user,due:M===CUR?TODAY:NEXT+'-07',st:'todo',m:M};
-  const ed=id?canTask(t):canAddTask(),all=lv('ke-hoach')===3;
-  dlg(`<h3>${id?'Công việc':'Việc mới'}</h3><form class="form" id="taskForm" data-id="${id||''}">
-  <label class="wide">Việc cần làm<input id="kT" value="${esc(t.title)}" required ${ed&&(all||!id)?'':'disabled'}></label>
-  <label>Phục vụ mục tiêu<select id="kG" ${ed&&(all||!id)?'':'disabled'}>${OBJ.map(([k,l])=>`<option value="${k}"${t.goal===k?' selected':''}>${l}</option>`).join('')}</select></label>
-  <label>Người làm<select id="kW" ${ed&&all?'':'disabled'}>${S.members.map(m=>`<option value="${m.id}"${t.who===m.id?' selected':''}>${esc(m.name)}</option>`).join('')}</select></label>
-  <label>Hạn<input id="kD" type="date" value="${t.due}" ${ed&&(all||!id)?'':'disabled'}></label>
-  <label>Trạng thái<select id="kS" ${ed?'':'disabled'}>${[['todo','Cần làm'],['doing','Đang làm'],['done','Xong']].map(([k,l])=>`<option value="${k}"${t.st===k?' selected':''}>${l}</option>`).join('')}</select></label>
-  <div class="wide row">${ed?'<button class="btn">Lưu</button>':''}${ed&&id&&all?`<button type="button" class="btn ghost" data-act="delTask" data-id="${id}">Xoá việc</button>`:''}<button type="button" class="btn ghost" data-act="close">Đóng</button>${ed?'':'<span class="hint">Bạn chỉ có quyền xem việc này.</span>'}</div></form>`);
-}
-function openPlan(){
-  const p=S.plans[M],base=M===NEXT?actual(CUR):{views:118000,inter:7600,msgs:920,book:123,posts:18};
-  const sug=k=>k==='posts'||k==='book'?Math.round(base[k]*1.1):Math.round(base[k]*1.1/100)*100;
-  dlg(`<h3>Mục đích & KPI ${mName(M)}</h3><form class="form" id="planForm">
-  <label class="wide">Mục đích tháng<input id="pG" value="${esc(p.goal)}" required placeholder="Một câu: tháng này team cần đạt điều gì"></label>
-  <label class="wide">Vì sao quan trọng<textarea id="pW">${esc(p.why)}</textarea><span>Hiện ở đầu các trang để cả team nhớ.</span></label>
-  ${OBJ.map(([k,l])=>`<label>${l}<input id="pt-${k}" type="number" min="0" value="${p.t[k]||''}" data-sug="${sug(k)}"><span>Gợi ý ${fmt(sug(k))} (+10% so với ${M===NEXT?'tháng 11':'tháng 10'})</span></label>`).join('')}
-  <div class="wide row"><button class="btn">Lưu</button><button type="button" class="btn ghost" data-act="useSug">Dùng số gợi ý</button><button type="button" class="btn ghost" data-act="close">Đóng</button></div></form>`);
-}
-
-function metaCard(){
-  if(!AUTH)return '';
-  const st=META.st==='loading'?'<span class="tag n">Đang lấy số từ Meta…</span>':META.st==='error'?`<span class="tag late">Chưa lấy được số Meta</span> <span class="hint">${esc(META.err)}</span>`:metaOk()?`<span class="tag ok">Số thật từ Meta · cập nhật ${META.at}</span>`:'';
-  const box=(k,name)=>{const x=metaSum(k);if(!x)return '';return `<section class="card ch"><h3><i class="dot" style="background:${PL[k].c}"></i>${name}</h3>
-   <div class="stat"><span>Người theo dõi</span><b>${x.followers==null?'–':fmt(x.followers)}</b></div><div class="stat"><span>Bài trong tháng</span><b>${x.posts}</b></div>
-   <div class="stat"><span>Lượt xem</span><b>${fmt(x.views)}</b></div><div class="stat"><span>Thích</span><b>${fmt(x.likes)}</b></div><div class="stat"><span>Bình luận</span><b>${fmt(x.comments)}</b></div><div class="stat"><span>Chia sẻ</span><b>${fmt(x.shares)}</b></div></section>`};
-  const top=metaOk()?[...(metaSum('fb')?.list||[]).map(p=>({...p,pl:'fb'})),...(metaSum('ig')?.list||[]).map(p=>({...p,pl:'ig'}))].sort((a,b)=>(b.views||0)-(a.views||0)).slice(0,8):[];
-  return `<section class="card" style="margin-top:16px"><h2>Facebook & Instagram từ Meta</h2><div class="row" style="margin-bottom:10px">${st}</div>
-   ${metaOk()?`<div class="chs">${box('fb','Facebook')}${box('ig','Instagram')}</div>${top.length?`<div class="scroll"><table><thead><tr><th>Ngày</th><th>Bài</th><th class="r">Lượt xem</th><th class="r">Thích</th><th class="r">Bình luận</th><th class="r">Chia sẻ</th></tr></thead><tbody>${top.map(p=>`<tr><td class="r">${dm(p.date)}</td><td><i class="dot" style="background:${PL[p.pl].c}"></i>${p.link?`<a href="${esc(p.link)}">${esc(p.text||p.type||'Bài đăng')}</a>`:esc(p.text||'Bài đăng')}</td><td class="r">${p.views==null?'–':fmt(p.views)}</td><td class="r">${p.likes==null?'–':fmt(p.likes)}</td><td class="r">${p.comments==null?'–':fmt(p.comments)}</td><td class="r">${p.shares==null?'–':fmt(p.shares)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">Chưa có bài nào trong tháng này.</p>'}${META.err?`<p class="hint">Ghi chú từ Meta: ${esc(META.err)}</p>`:''}`:''}</section>`;
-}
-function openLogin(){
-  dlg(`<h3>Đăng nhập bằng tài khoản PMS</h3><form class="form" id="loginForm"><div id="loginErr" class="wide"></div>
-  <label class="wide">Email tài khoản PMS<input id="lE" type="text" autocomplete="username" required placeholder="email@gmail.com"></label>
-  <label class="wide">Mật khẩu<input id="lP" type="password" autocomplete="current-password" required></label>
-  <div class="wide row"><button class="btn">Đăng nhập</button><button type="button" class="btn ghost" data-act="close">Đóng</button><span class="hint">Dùng chung tài khoản với PMS Xanh Yên.</span></div></form>`);
-}
-window.addEventListener('xy-auth',e=>{AUTH=e.detail;if(AUTH){loadReal();loadMeta(M)}else{REAL={st:'off',days:[],err:'',at:''};render()}});
-function route(){let h=location.hash.slice(1);if(!V[h]||!lv(h))h=(TABS.find(([t])=>lv(t))||['ket-qua'])[0];return h}
+/* ── render ── */
 function render(){
-  const r=route();
-  document.getElementById('tabs').innerHTML=TABS.filter(([t])=>lv(t)).map(([t,l],i)=>(t==='cai-dat'&&i>0?'<span class="sep"></span>':'')+`<a href="#${t}" class="${t===r?'on':''}"${t===r?' aria-current="page"':''}>${l}</a>`).join('');
-  document.getElementById('userSel').innerHTML=S.members.map(m=>`<option value="${m.id}"${m.id===S.user?' selected':''}>${esc(m.name)}${m.admin?' · Quản trị':''}</option>`).join('');
-  document.getElementById('av').textContent=mem(S.user).name[0];
-  document.getElementById('authBtn').textContent=AUTH?'Thoát PMS':'Đăng nhập PMS';document.getElementById('authBtn').title=AUTH?AUTH.email:'';
-  document.getElementById('main').innerHTML=V[r]();
+  const app=document.getElementById('app');
+  if(S.user===null){app.innerHTML='<div class="load">Đang tải…</div>';return}
+  if(!S.user){app.innerHTML=`<div class="login"><form id="loginF"><div class="logo"><span>XY</span><b>Xanh Yên Social</b></div><h1>Đăng nhập</h1><p class="hint" style="margin:0">Dành cho Trân và team marketing. Tài khoản do Trân tạo trên Firebase.</p><label class="hint">Email<input id="lE" type="email" autocomplete="username" required></label><label class="hint">Mật khẩu<input id="lP" type="password" autocomplete="current-password" required></label><div id="lErr"></div><button class="btn lime">Đăng nhập</button><button type="button" class="btn ghost sm" data-act="reset">Quên mật khẩu</button></form></div>`;return}
+  if(!TABS.some(t=>t[0]===S.tab))S.tab='ket-qua';
+  const nm=S.me?.name||S.user.email.split('@')[0];
+  app.innerHTML=`<header class="menu"><div class="logo"><span>XY</span><b>Xanh Yên Social</b></div><nav class="tabs">${TABS.map(([k,l])=>`<a href="#${k}" class="${S.tab===k?'on':''}">${l}</a>`).join('')}</nav><div class="who"><span class="av">${esc(nm.slice(0,2).toUpperCase())}</span><span class="nm">${esc(nm)}<small>${S.admin?'Quản trị':'Team marketing'}</small></span><button class="btn sm ghost" data-act="logout">Thoát</button></div></header><main>${S.err?`<div class="err">${esc(S.err)}</div>`:''}${V[S.tab]()}</main>`;
 }
-window.addEventListener('hashchange',()=>{render();try{window.scrollTo(0,0)}catch(e){}});
-document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,d=el.dataset;
-  if(a==='close'){if(el.classList.contains('ov')&&e.target!==el)return;close();return}
-  const go={mon:()=>{M=+d.d>0?NEXT:CUR;if(AUTH)setTimeout(()=>loadMeta(M),0)},sub:()=>{sub=d.s},per:()=>{per=d.p},sec:()=>{sec=d.s},
-    goTab:()=>{location.hash=d.t},goPlan:()=>{M=NEXT;if(location.hash==='#ke-hoach')render();else location.hash='ke-hoach'},
-    openPost:()=>openPost(d.id),newPost:()=>openPost(null),openTask:()=>openTask(d.id),newTask:()=>openTask(null,d.g),editPlan:()=>openPlan(),
-    delPost:()=>{S.posts=S.posts.filter(p=>p.id!==d.id);save();close()},delTask:()=>{S.tasks=S.tasks.filter(t=>t.id!==d.id);save();close()},
-    useSug:()=>{document.querySelectorAll('#planForm [data-sug]').forEach(i=>i.value=i.dataset.sug)},
-    setPerm:()=>{pend[d.u]={...(pend[d.u]||S.perm[d.u]),[d.t]:+d.l}},
-    savePerm:()=>{if(pend[d.u]){S.perm[d.u]=pend[d.u];delete pend[d.u];save()}},
-    met:()=>{MET=d.m},
-    auth:()=>{if(AUTH){window.xyAuth&&window.xyAuth.signOut()}else openLogin()}};
-  if(!go[a])return;go[a]();if(!['openPost','newPost','openTask','newTask','editPlan','useSug','goTab','goPlan','auth'].includes(a))render();
-});
-document.addEventListener('change',e=>{if(e.target.id==='userSel'){S.user=e.target.value;pend={};save();render()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-document.addEventListener('submit',e=>{
-  e.preventDefault();const f=e.target,v=id=>document.getElementById(id).value;
-  if(f.id==='loginForm'){let em=v('lE').trim();if(em.toLowerCase()==='admin')em='tranhangngocbao@gmail.com';const btn=f.querySelector('button');btn.disabled=true;
-    if(!window.xyAuth){document.getElementById('loginErr').innerHTML='<p class="lock" style="margin:0">Chưa tải xong phần đăng nhập, thử lại sau vài giây.</p>';btn.disabled=false;return}
-    window.xyAuth.signIn(em,v('lP')).then(()=>close()).catch(err=>{btn.disabled=false;const c=String(err&&err.code||'');document.getElementById('loginErr').innerHTML='<p class="lock" style="margin:0">'+(/invalid|wrong|not-found|credential/.test(c)?'Sai email hoặc mật khẩu.':/too-many/.test(c)?'Thử sai quá nhiều lần, đợi một lúc rồi thử lại.':'Không đăng nhập được ('+esc(c||err.message)+').')+'</p>'});return}
-  if(f.id==='planForm'){const p=S.plans[M];p.goal=v('pG').trim();p.why=v('pW').trim();OBJ.forEach(([k])=>p.t[k]=+v('pt-'+k)||0);}
-  if(f.id==='taskForm'){let t=f.dataset.id?S.tasks.find(x=>x.id===f.dataset.id):null;const isNew=!t;if(!t){t={id:'t'+Date.now(),m:M};S.tasks.push(t)}
-    if(isNew||lv('ke-hoach')===3){t.title=v('kT').trim()||'Việc chưa đặt tên';t.goal=v('kG');t.due=v('kD')||TODAY}
-    t.who=lv('ke-hoach')===3?v('kW'):(t.who||S.user);const ns=v('kS');if(ns==='done'&&t.st!=='done')t.doneAt=TODAY;if(ns!=='done')t.doneAt=undefined;t.st=ns;}
-  if(f.id==='postForm'){let p=f.dataset.id?S.posts.find(x=>x.id===f.dataset.id):null;if(!p){p={id:'p'+Date.now(),views:null,inter:null};S.posts.push(p)}
-    p.title=v('dT').trim()||'Bài chưa đặt tên';p.pl=v('dP');p.pil=v('dC');p.date=v('dD');p.owner=v('dO');p.status=v('dS');p.link=v('dL').trim();
-    if(p.pl==='tt'&&document.getElementById('dV')){const a=v('dV'),b=v('dI');p.views=a===''?null:+a;p.inter=b===''?null:+b}}
-  if(f.id==='revForm'){const r=S.review[M];r.good=v('rGood').trim();r.bad=v('rBad').trim();r.next=v('rNext').trim();
-    if(!r.bad||!r.next){save();document.getElementById('revErr').innerHTML='<p class="lock" style="margin:0">Ghi ít nhất "Chỉ số chưa đạt" và "Thay đổi cho tháng sau" trước khi chốt.</p>';return}S.closed[M]=true;}
-  save();close();render();
-});
-render();
+
+/* ── dialogs ── */
+const dlg=html=>{document.getElementById('dlg').innerHTML=html?`<div class="ov" data-act="close"><div class="dlg" role="dialog" aria-modal="true">${html}</div></div>`:''};
+function goalDlg(){
+  const m=S.M,g=S.months[m]||{},t=g.targets||{},ws=g.weeks||[{},{},{},{}],W=WEEKS(m);
+  dlg(`<h3>Mục tiêu ${mName(m)}</h3><form id="goalF" class="form"><label class="wide">Mục tiêu chính của tháng<input id="gG" value="${esc(g.goal||'')}" placeholder="VD: Tăng lượt nhắn tin từ Instagram cho mùa Noel"></label><label class="wide">Ghi chú / vì sao<textarea id="gW">${esc(g.why||'')}</textarea></label>
+  <div class="wide scroll"><table class="gt"><thead><tr><th>Chỉ số</th><th class="r">Cả tháng</th>${W.map(w=>`<th class="r">${w.label}</th>`).join('')}</tr></thead><tbody>${KPI.map(([k,l])=>`<tr><td>${l}</td><td><input type="number" min="0" data-k="${k}" data-w="m" value="${t[k]??''}"></td>${W.map(w=>`<td><input type="number" min="0" data-k="${k}" data-w="${w.i}" value="${(ws[w.i]||{})[k]??''}" placeholder="${t[k]?Math.round(t[k]/4):''}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="hint wide" style="margin:0">Ô tuần để trống sẽ tự lấy mục tiêu tháng chia 4.</p><div class="row wide"><button class="btn lime">Lưu mục tiêu</button><button type="button" class="btn ghost" data-act="close">Huỷ</button></div></form>`);
 }
+function taskDlg(x,w){
+  const isNew=!x;x=x||{title:'',who:'',whoId:'',due:WEEKS(S.M)[w].from+'T17:00',status:'todo',kpi:'',note:'',week:w};const ro=!isNew&&!canEditTask(x);
+  dlg(`<h3>${isNew?'Thêm công việc · '+WEEKS(S.M)[w].label:'Công việc'}</h3><form id="taskF" class="form" data-id="${x.id||''}" data-w="${x.week}"><label class="wide">Tên công việc<input id="tT" required value="${esc(x.title)}" ${ro?'disabled':''}></label>
+  <label>Người làm<select id="tW" ${ro?'disabled':''}><option value="">— Chưa giao —</option>${S.members.map(u=>`<option value="${u.id}" ${u.id===x.whoId?'selected':''}>${esc(u.name||u.email)}</option>`).join('')}</select></label>
+  <label>Hạn hoàn thành (ngày giờ)<input id="tD" type="datetime-local" value="${esc(x.due)}" ${ro?'disabled':''}></label>
+  <label>Trạng thái<select id="tS" ${ro?'disabled':''}>${Object.entries(TST).map(([k,l])=>`<option value="${k}" ${x.status===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label>Phục vụ chỉ số<select id="tK" ${ro?'disabled':''}><option value="">—</option>${KPI.map(([k,l])=>`<option value="${k}" ${x.kpi===k?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="wide">Ghi chú<textarea id="tN" ${ro?'disabled':''}>${esc(x.note||'')}</textarea></label>
+  ${!isNew?`<p class="hint wide" style="margin:0">Tạo bởi ${esc(x.createdByName||'—')}${x.doneAt?' · xong lúc '+esc(x.doneAt.replace('T',' ')):''}</p>`:''}
+  <div class="row wide">${ro?'<span class="hint">Chỉ người tạo, người được giao hoặc quản trị được sửa.</span>':`<button class="btn lime">${isNew?'Thêm':'Lưu'}</button>`}${!isNew&&!ro?`<button type="button" class="btn danger" data-act="delTask" data-id="${x.id}">Xoá</button>`:''}<button type="button" class="btn ghost" data-act="close">Đóng</button></div></form>`);
+}
+function ttDlg(p){
+  p=p||{date:TODAY,title:'',link:'',views:'',likes:'',comments:'',shares:'',saved:''};
+  dlg(`<h3>${p.id?'Sửa':'Nhập'} bài TikTok</h3><form id="ttF" class="form" data-id="${p.id||''}"><label>Ngày đăng<input id="xD" type="date" required value="${esc(p.date)}"></label><label class="wide">Nội dung / tiêu đề<input id="xT" required value="${esc(p.title)}"></label><label class="wide">Link video<input id="xL" type="url" value="${esc(p.link)}"></label>${[['views','Lượt xem'],['likes','Thích'],['comments','Bình luận'],['shares','Chia sẻ'],['saved','Lưu']].map(([k,l])=>`<label>${l}<input type="number" min="0" data-f="${k}" value="${p[k]??''}"></label>`).join('')}
+  <div class="row wide"><button class="btn lime">Lưu</button>${p.id&&(S.admin||p.createdBy===S.user.uid)?`<button type="button" class="btn danger" data-act="delTT" data-id="${p.id}">Xoá</button>`:''}<button type="button" class="btn ghost" data-act="close">Huỷ</button></div></form>`);
+}
+
+/* ── events ── */
+const nowLocal=()=>vnNow().toISOString().slice(0,16);
+const safe=async f=>{try{await f()}catch(e){alert('Không lưu được: '+e.message)}};
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
+  if(a==='close'){if(e.target===el||el.tagName==='BUTTON')dlg('');return}
+  if(a==='mon'){S.M=addM(S.M,+el.dataset.d);S.wk='all';listen();render()}
+  if(a==='wk'){S.wk=el.dataset.w==='all'?'all':+el.dataset.w;render()}
+  if(a==='plat'){S.plat=el.dataset.p;render()}
+  if(a==='sort'){const k=el.dataset.k;S.sort=S.sort[0]===k?[k,-S.sort[1]]:[k,-1];render()}
+  if(a==='goTab'){location.hash=el.dataset.t}
+  if(a==='logout'){signOut(auth)}
+  if(a==='reset'){const em=document.getElementById('lE').value.trim();if(!em){alert('Nhập email trước.');return}try{await sendPasswordResetEmail(auth,em);alert('Đã gửi email đặt lại mật khẩu.')}catch(x){alert(x.message)}}
+  if(a==='editGoal')goalDlg();
+  if(a==='newTask')taskDlg(null,+el.dataset.w);
+  if(a==='task'){const x=(S.tasks[S.M]||[]).find(t=>t.id===el.dataset.id);if(!x)return;
+    if(e.target.classList.contains('ck')&&canEditTask(x)){const nx={todo:'doing',doing:'done',done:'todo'}[x.status]||'doing';safe(()=>updateDoc(doc(db,'social_tasks',x.id),{status:nx,doneAt:nx==='done'?nowLocal():null}))}
+    else taskDlg(x,x.week)}
+  if(a==='delTask'&&confirm('Xoá công việc này?')){await safe(()=>deleteDoc(doc(db,'social_tasks',el.dataset.id)));dlg('')}
+  if(a==='newTT')ttDlg();
+  if(a==='editTT')ttDlg((S.tt[S.M]||[]).find(p=>p.id===el.dataset.id));
+  if(a==='delTT'&&confirm('Xoá bài TikTok này?')){await safe(()=>deleteDoc(doc(db,'social_tiktok',el.dataset.id)));dlg('')}
+});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,$=id=>document.getElementById(id);
+  if(f.id==='loginF'){$('lErr').innerHTML='';try{await signInWithEmailAndPassword(auth,$('lE').value.trim(),$('lP').value)}catch(x){$('lErr').innerHTML=`<div class="err">Sai email hoặc mật khẩu (${esc(x.code||x.message)}).</div>`}}
+  if(f.id==='goalF'){const targets={},weeks=[{},{},{},{}];f.querySelectorAll('input[data-k]').forEach(i=>{if(i.value==='')return;const v=+i.value;if(i.dataset.w==='m')targets[i.dataset.k]=v;else weeks[+i.dataset.w][i.dataset.k]=v});
+    await safe(()=>setDoc(doc(db,'social_months',S.M),{month:S.M,goal:$('gG').value.trim(),why:$('gW').value.trim(),targets,weeks,updatedBy:S.user.email,updatedAt:serverTimestamp()}));dlg('')}
+  if(f.id==='taskF'){const wid=$('tW').value,who=S.members.find(u=>u.id===wid),st=$('tS').value,due=$('tD').value,id=f.dataset.id;
+    const old=id?(S.tasks[S.M]||[]).find(t=>t.id===id):null;
+    const data={title:$('tT').value.trim(),whoId:wid,who:who?(who.name||who.email):'',due,week:due&&due.slice(0,7)===S.M?weekOf(due):+f.dataset.w,status:st,kpi:$('tK').value,note:$('tN').value.trim(),
+      doneAt:st==='done'?(old&&old.doneAt||nowLocal()):null,month:S.M,updatedAt:serverTimestamp()};
+    await safe(()=>id?updateDoc(doc(db,'social_tasks',id),data):addDoc(collection(db,'social_tasks'),{...data,createdBy:S.user.uid,createdByName:S.me?.name||S.user.email,createdAt:serverTimestamp()}));dlg('')}
+  if(f.id==='ttF'){const d=$('xD').value,data={date:d,month:d.slice(0,7),title:$('xT').value.trim(),link:$('xL').value.trim(),updatedAt:serverTimestamp()};
+    f.querySelectorAll('input[data-f]').forEach(i=>data[i.dataset.f]=i.value===''?null:+i.value);const id=f.dataset.id;
+    await safe(()=>id?updateDoc(doc(db,'social_tiktok',id),data):addDoc(collection(db,'social_tiktok'),{...data,createdBy:S.user.uid,createdAt:serverTimestamp()}));dlg('')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dlg('')});
+window.addEventListener('hashchange',()=>{S.tab=location.hash.slice(1)||'ket-qua';render()});
+
+/* ── auth ── */
+onAuthStateChanged(auth,async u=>{
+  unsubs.forEach(x=>x());unsubs=[];S.err='';
+  if(!u){S.user=false;S.me=null;S.admin=false;render();return}
+  S.user=u;S.admin=ADMIN_EMAILS.includes((u.email||'').toLowerCase());S.me={name:u.displayName||''};
+  try{const q=await getDocs(query(collection(db,'users'),where('email','==',u.email),limit(1)));if(!q.empty){const p=q.docs[0].data();S.me.name=p.name||S.me.name;if(p.role==='admin')S.admin=true}}catch(e){}
+  if(!S.me.name)S.me.name=u.email.split('@')[0];
+  try{await setDoc(doc(db,'social_members',u.uid),{email:u.email,name:S.me.name,admin:S.admin,lastSeen:serverTimestamp()},{merge:true})}catch(e){S.err='Không ghi được vào Firestore: '+e.message}
+  listen();render();
+});
 </script>
 </body>
 </html>

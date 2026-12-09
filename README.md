@@ -26,3 +26,10 @@ Giao diện cùng bộ màu, font và kiểu menu với PMS Xanh Yên.
 ## Deploy
 
 Trang tĩnh, Vercel deploy tự động mỗi khi có commit mới trên nhánh `main`.
+
+
+## Bản 3 (12/2026)
+- Bắt buộc đăng nhập Firebase (dự án xanhyen-pms-2026). Quản trị = tranhangngocbao@gmail.com hoặc user PMS có role admin.
+- 4 trang: Kết quả · Kế hoạch (mục tiêu tháng chia 4 tuần + công việc theo tuần) · Content plan (chờ mẫu) · Chỉ số bài đăng.
+- Dữ liệu dùng chung trên Firestore: social_months, social_tasks, social_tiktok, social_members, social_daily (ảnh chụp số người theo dõi mỗi ngày).
+- Bản demo cũ: /v2-demo.html
