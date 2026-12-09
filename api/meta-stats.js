@@ -12,7 +12,10 @@
 //                      instagram_basic, instagram_manage_insights, business_management
 //   META_PAGE_ID       (tuỳ chọn) mặc định 111416765382366 (Xanh Yên Staycation)
 
-const FIREBASE_API_KEY = process.env.FIREBASE_WEB_API_KEY || 'AIzaSyAH2rG8z2feG9fI8h2YyjwRU4h4BN6Nzz0';
+// Dự án Firebase riêng của web Social (xanhyen-social)
+const FIREBASE_API_KEY = process.env.SOCIAL_FIREBASE_API_KEY || 'AIzaSyCmBegqhUDEssHgMthKQA8aCsdEEsfBCqA';
+const SOCIAL_PROJECT = 'xanhyen-social';
+const OWNER = 'tranhangngocbao@gmail.com';
 const GRAPH = 'https://graph.facebook.com/v25.0';
 const PAGE_ID = process.env.META_PAGE_ID || '111416765382366';
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -27,7 +30,15 @@ async function verifyUser(req) {
   });
   if (!r.ok) return null;
   const j = await r.json().catch(() => null);
-  return j && Array.isArray(j.users) && j.users[0] ? j.users[0] : null;
+  const u = j && Array.isArray(j.users) && j.users[0] ? j.users[0] : null;
+  if (!u || !u.email) return null;
+  const email = String(u.email).toLowerCase();
+  if (email === OWNER) return u;
+  // Chỉ thành viên đang mở trong social_access mới được xem (đọc bằng chính phiên của người dùng)
+  const a = await fetch(`https://firestore.googleapis.com/v1/projects/${SOCIAL_PROJECT}/databases/(default)/documents/social_access/${encodeURIComponent(email)}`, { headers: { Authorization: `Bearer ${idToken}` } });
+  if (!a.ok) return null;
+  const d = await a.json().catch(() => ({}));
+  return d.fields && d.fields.active && d.fields.active.booleanValue === true ? u : null;
 }
 
 async function graph(path, params, token) {
